@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Under Construction</title>
+  <title>Site under construction</title>
   <meta name="description" content="Something new is being built here. Check back soon.">
   <style>
     * { box-sizing: border-box; }
@@ -28,28 +28,8 @@
       padding: 1.5rem;
       pointer-events: none; /* let the canvas get every click */
     }
-    .badge {
-      font-size: .8rem;
-      letter-spacing: .2em;
-      text-transform: uppercase;
-      padding: .45rem .9rem;
-      border: 1px solid #ffffff2a;
-      border-radius: 999px;
-      background: #ffffff0d;
-      backdrop-filter: blur(6px);
-    }
-    .badge::before {
-      content: "";
-      display: inline-block;
-      width: .5rem; height: .5rem;
-      margin-right: .55rem;
-      border-radius: 50%;
-      background: #ffb347;
-      box-shadow: 0 0 10px #ffb347;
-      animation: pulse 1.6s ease-in-out infinite;
-    }
     h1 {
-      margin: 1.4rem 0 .8rem;
+      margin: 0;
       font-size: clamp(2.4rem, 8vw, 5.5rem);
       line-height: 1.02;
       letter-spacing: -.03em;
@@ -60,33 +40,25 @@
       color: transparent;
       animation: shimmer 8s linear infinite;
     }
-    p { margin: 0; max-width: 32rem; color: #b4b9d6; font-size: clamp(1rem, 2.2vw, 1.2rem); }
-    .hint { margin-top: 2.2rem; font-size: .85rem; color: #8088b0; }
-    .hint b { color: #e8eaf6; font-weight: 600; }
-    @keyframes pulse { 50% { opacity: .35; } }
     @keyframes shimmer { to { background-position: 300% 0; } }
     @media (prefers-reduced-motion: reduce) {
-      h1, .badge::before { animation: none; }
+      h1 { animation: none; }
     }
   </style>
 </head>
 <body>
   <canvas id="bg" aria-hidden="true"></canvas>
   <main>
-    <span class="badge">Under construction</span>
-    <h1>Something good<br>is on its way.</h1>
-    <p>This site is being built right now. Come back soon to see what it turns into.</p>
-    <p class="hint">Move your cursor to stir the stars · <b>click</b> to set off a spark · sparks so far: <span id="count">0</span></p>
+    <h1>Site under construction</h1>
   </main>
 
   <script>
     const canvas = document.getElementById('bg');
     const ctx = canvas.getContext('2d');
-    const countEl = document.getElementById('count');
     const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const LINK = 120, REACH = 200, MAX_SPEED = 3;
     const mouse = { x: -1e4, y: -1e4 };
-    let W, H, stars = [], sparks = [], clicks = 0;
+    let W, H, stars = [], sparks = [];
 
     function resize() {
       const dpr = Math.min(devicePixelRatio || 1, 2);
@@ -103,7 +75,6 @@
     }
 
     function burst(x, y) {
-      countEl.textContent = ++clicks;
       for (const s of stars) { // shockwave pushes nearby stars away
         const dx = s.x - x, dy = s.y - y, d = Math.hypot(dx, dy) || 1;
         if (d < 260) { const f = (1 - d / 260) * 9; s.vx += dx / d * f; s.vy += dy / d * f; }
