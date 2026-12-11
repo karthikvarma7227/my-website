@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Work · Karthik Varma</title>
+  <meta name="description" content="Karthik Varma's experience, projects, skills and résumé.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="logo" href="index.html">Karthik<span>.</span></a>
+    <nav aria-label="Main">
+      <a href="index.html">Home</a>
+      <a href="work.html" aria-current="page">Work</a>
+      <a href="photography.html">Photography</a>
+      <a href="about.html">About</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1 class="page-title"><span class="gradient">Work</span></h1>
+    <!-- EDIT: your headline and a 2-3 sentence summary -->
+    <p class="lead">[Your role, for example: Software Engineer] with [X] years of experience in [your area]. [One or two sentences on what you're good at and the kind of role you're looking for.]</p>
+    <div class="actions">
+      <!-- Put your résumé in this folder as resume.pdf -->
+      <a class="btn primary" href="resume.pdf" download="Karthik-Varma-Resume.pdf">⬇ Download résumé</a>
+      <a class="btn" href="#contact">Get in touch</a>
+    </div>
+
+    <section>
+      <h2>Skills</h2>
+      <!-- EDIT: one <li> per skill -->
+      <ul class="tags">
+        <li>[Skill 1]</li>
+        <li>[Skill 2]</li>
+        <li>[Skill 3]</li>
+        <li>[Skill 4]</li>
+        <li>[Skill 5]</li>
+        <li>[Skill 6]</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Experience</h2>
+      <!-- EDIT: one <li> per job, newest first -->
+      <ol class="timeline">
+        <li>
+          <h3>[Job title] · [Company]</h3>
+          <p class="when">[Start] – Present · [City]</p>
+          <ul>
+            <li>[What you did and the result, with a number if you can]</li>
+            <li>[Another highlight]</li>
+          </ul>
+        </li>
+        <li>
+          <h3>[Job title] · [Company]</h3>
+          <p class="when">[Start] – [End] · [City]</p>
+          <ul>
+            <li>[What you did and the result]</li>
+            <li>[Another highlight]</li>
+          </ul>
+        </li>
+        <li>
+          <h3>[Degree] · [School]</h3>
+          <p class="when">[Year]</p>
+        </li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>Projects</h2>
+      <!-- EDIT: one card per project; link to a demo or repo if you have one -->
+      <div class="grid">
+        <article class="card">
+          <h3>[Project name]</h3>
+          <p>[What it does, what you built, the tools you used.]</p>
+        </article>
+        <article class="card">
+          <h3>[Project name]</h3>
+          <p>[What it does, what you built, the tools you used.]</p>
+        </article>
+        <article class="card">
+          <h3>This website</h3>
+          <p>A hand-built personal site with an interactive star field and a photo blog I post to from my phone. Hosted on GitHub Pages.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="contact">
+      <h2>Get in touch</h2>
+      <p class="muted">Open to new opportunities. The fastest way to reach me:</p>
+      <!-- EDIT: your personal email and LinkedIn URL -->
+      <div class="actions">
+        <a class="btn" href="mailto:[your-email@example.com]">✉ Email</a>
+        <a class="btn" href="https://www.linkedin.com/in/[your-profile]">LinkedIn</a>
+        <a class="btn" href="https://github.com/karthikvarma7227">GitHub</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    © <span id="year"></span> Karthik Varma · <a href="https://github.com/karthikvarma7227">GitHub</a>
+  </footer>
+  <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+</body>
+</html>

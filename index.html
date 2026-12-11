@@ -3,149 +3,84 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Site under construction</title>
-  <meta name="description" content="Something new is being built here. Check back soon.">
-  <style>
-    * { box-sizing: border-box; }
-    html, body { margin: 0; height: 100%; }
-    body {
-      background: radial-gradient(ellipse at 50% 40%, #12162b 0%, #07080f 70%);
-      color: #e8eaf6;
-      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-      overflow: hidden;
-      cursor: crosshair;
-      touch-action: none;
-    }
-    canvas { position: fixed; inset: 0; display: block; }
-    main {
-      position: relative;
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 1.5rem;
-      pointer-events: none; /* let the canvas get every click */
-    }
-    h1 {
-      margin: 0;
-      font-size: clamp(2.4rem, 8vw, 5.5rem);
-      line-height: 1.02;
-      letter-spacing: -.03em;
-      background: linear-gradient(90deg, #7af0ff, #a78bfa, #ff7ac8, #7af0ff);
-      background-size: 300% 100%;
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      animation: shimmer 8s linear infinite;
-    }
-    @keyframes shimmer { to { background-position: 300% 0; } }
-    @media (prefers-reduced-motion: reduce) {
-      h1 { animation: none; }
-    }
-  </style>
+  <title>Karthik Varma</title>
+  <meta name="description" content="Karthik Varma: work, photography, and a little about me.">
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <canvas id="bg" aria-hidden="true"></canvas>
+  <header class="site-header">
+    <a class="logo" href="index.html">Karthik<span>.</span></a>
+    <nav aria-label="Main">
+      <a href="index.html" aria-current="page">Home</a>
+      <a href="work.html">Work</a>
+      <a href="photography.html">Photography</a>
+      <a href="about.html">About</a>
+    </nav>
+  </header>
+
+  <div class="hero">
+    <canvas aria-hidden="true"></canvas>
+    <div class="hero-content">
+      <h1>Hi, I'm <span class="gradient">Karthik</span>.</h1>
+      <!-- EDIT: one line about what you do -->
+      <p class="lead">[One line about what you do, for example: Software engineer who builds things people actually use.]</p>
+      <div class="actions">
+        <a class="btn primary" href="work.html">See my work</a>
+        <a class="btn" href="photography.html">Photography</a>
+      </div>
+      <p class="hero-hint">Move your cursor to stir the stars. Click to set off a spark.</p>
+    </div>
+  </div>
+
   <main>
-    <h1>Site under construction</h1>
+    <section>
+      <h2>Explore</h2>
+      <div class="grid">
+        <a class="card" href="work.html">
+          <span class="emoji" aria-hidden="true">💼</span>
+          <h3>Work</h3>
+          <p>Experience, projects and skills. Download my résumé.</p>
+        </a>
+        <a class="card" href="photography.html">
+          <span class="emoji" aria-hidden="true">📷</span>
+          <h3>Karthik's Photography</h3>
+          <p>Places I've been and moments I've caught.</p>
+        </a>
+        <a class="card" href="about.html">
+          <span class="emoji" aria-hidden="true">👋</span>
+          <h3>About me</h3>
+          <p>Who I am outside of work.</p>
+        </a>
+      </div>
+    </section>
+
+    <section id="latest" hidden>
+      <h2>Latest photos</h2>
+      <div class="strip" id="latest-strip"></div>
+      <p><a href="photography.html">See all photos →</a></p>
+    </section>
   </main>
 
+  <footer class="site-footer">
+    © <span id="year"></span> Karthik Varma · <a href="https://github.com/karthikvarma7227">GitHub</a>
+  </footer>
+
+  <dialog class="lightbox" id="lightbox" aria-label="Photo">
+    <button class="close" type="button" aria-label="Close">×</button>
+    <img alt="">
+    <div class="info"><p class="cap"></p><p class="meta"></p></div>
+  </dialog>
+
+  <script src="js/stars.js"></script>
+  <script src="js/photos.js"></script>
   <script>
-    const canvas = document.getElementById('bg');
-    const ctx = canvas.getContext('2d');
-    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const LINK = 120, REACH = 200, MAX_SPEED = 3;
-    const mouse = { x: -1e4, y: -1e4 };
-    let W, H, stars = [], sparks = [];
-
-    function resize() {
-      const dpr = Math.min(devicePixelRatio || 1, 2);
-      W = innerWidth; H = innerHeight;
-      canvas.width = W * dpr; canvas.height = H * dpr;
-      canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const n = Math.min(150, Math.floor(W * H / 8000));
-      stars = Array.from({ length: n }, () => ({
-        x: Math.random() * W, y: Math.random() * H,
-        vx: (Math.random() - .5) * .5, vy: (Math.random() - .5) * .5,
-        r: Math.random() * 1.6 + .7, hue: 180 + Math.random() * 140
-      }));
-    }
-
-    function burst(x, y) {
-      for (const s of stars) { // shockwave pushes nearby stars away
-        const dx = s.x - x, dy = s.y - y, d = Math.hypot(dx, dy) || 1;
-        if (d < 260) { const f = (1 - d / 260) * 9; s.vx += dx / d * f; s.vy += dy / d * f; }
-      }
-      const hue = Math.random() * 360;
-      for (let i = 0; i < 40; i++) {
-        const a = Math.random() * Math.PI * 2, v = Math.random() * 6 + 1;
-        sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, hue: hue + Math.random() * 60 });
-      }
-    }
-
-    function step() {
-      for (const s of stars) {
-        const dx = mouse.x - s.x, dy = mouse.y - s.y, d = Math.hypot(dx, dy);
-        if (d < REACH && d > 1) { // pull in and swirl around the cursor
-          const f = 1 - d / REACH;
-          s.vx += (dx / d * .04 - dy / d * .09) * f;
-          s.vy += (dy / d * .04 + dx / d * .09) * f;
-        }
-        s.vx += (Math.random() - .5) * .03; s.vy += (Math.random() - .5) * .03;
-        const sp = Math.hypot(s.vx, s.vy);
-        if (sp > MAX_SPEED) { s.vx *= .94; s.vy *= .94; }
-        s.vx *= .995; s.vy *= .995;
-        s.x += s.vx; s.y += s.vy;
-        if (s.x < 0) { s.x = 0; s.vx = Math.abs(s.vx); }
-        if (s.x > W) { s.x = W; s.vx = -Math.abs(s.vx); }
-        if (s.y < 0) { s.y = 0; s.vy = Math.abs(s.vy); }
-        if (s.y > H) { s.y = H; s.vy = -Math.abs(s.vy); }
-      }
-      for (const p of sparks) { p.x += p.vx; p.y += p.vy; p.vx *= .96; p.vy = p.vy * .96 + .06; p.life -= .016; }
-      sparks = sparks.filter(p => p.life > 0);
-    }
-
-    function draw() {
-      ctx.clearRect(0, 0, W, H);
-      for (let i = 0; i < stars.length; i++) {
-        const a = stars[i];
-        for (let j = i + 1; j < stars.length; j++) {
-          const b = stars[j], d = Math.hypot(a.x - b.x, a.y - b.y);
-          if (d < LINK) {
-            ctx.strokeStyle = `hsla(${a.hue},90%,70%,${(1 - d / LINK) * .35})`;
-            ctx.lineWidth = 1;
-            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-          }
-        }
-        const dm = Math.hypot(a.x - mouse.x, a.y - mouse.y);
-        if (dm < REACH) {
-          ctx.strokeStyle = `hsla(${a.hue},100%,75%,${(1 - dm / REACH) * .6})`;
-          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(mouse.x, mouse.y); ctx.stroke();
-        }
-      }
-      for (const s of stars) {
-        ctx.fillStyle = `hsl(${s.hue},100%,80%)`;
-        ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
-      }
-      for (const p of sparks) {
-        ctx.fillStyle = `hsla(${p.hue},100%,65%,${p.life})`;
-        ctx.beginPath(); ctx.arc(p.x, p.y, 2.2 * p.life + .5, 0, Math.PI * 2); ctx.fill();
-      }
-    }
-
-    function loop() { step(); draw(); requestAnimationFrame(loop); }
-
-    addEventListener('resize', () => { resize(); if (reduceMotion) draw(); });
-    addEventListener('pointermove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
-    addEventListener('pointerleave', () => { mouse.x = mouse.y = -1e4; });
-    addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') mouse.x = mouse.y = -1e4; });
-    addEventListener('pointerdown', e => { mouse.x = e.clientX; mouse.y = e.clientY; burst(e.clientX, e.clientY); });
-
-    resize();
-    if (reduceMotion) draw(); else loop(); // reduced motion: one still frame, no animation
+    document.getElementById('year').textContent = new Date().getFullYear();
+    const open = setupLightbox();
+    loadPosts().then(posts => {
+      if (!posts.length) return;
+      document.getElementById('latest-strip').append(...posts.slice(0, 3).map(p => photoCard(p, open)));
+      document.getElementById('latest').hidden = false;
+    }).catch(() => {}); // the strip is optional; the page works without it
   </script>
 </body>
 </html>

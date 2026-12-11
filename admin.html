@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Admin · Karthik's Photography</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="logo" href="index.html">Karthik<span>.</span></a>
+    <nav aria-label="Main">
+      <a href="photography.html">View photography page</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1 class="page-title"><span class="gradient">Admin</span></h1>
+
+    <section id="login" hidden>
+      <h2>Sign in</h2>
+      <p class="muted">Paste your GitHub access token for this site. It's saved only in this browser, so you'll only need to do this once per device.</p>
+      <form class="form" id="login-form">
+        <label>Access token
+          <input id="token" type="password" autocomplete="off" required>
+        </label>
+        <div class="actions"><button class="btn primary" type="submit">Sign in</button></div>
+        <p class="status error" id="login-status" aria-live="polite"></p>
+      </form>
+      <details class="card" style="margin-top:2rem;max-width:560px">
+        <summary>How to get a token (one time)</summary>
+        <ol class="muted">
+          <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → New fine-grained token</a>.</li>
+          <li>Name it "Website admin" and choose an expiration date.</li>
+          <li>Under <b>Repository access</b>, choose <b>Only select repositories</b> → <b>my-website</b>.</li>
+          <li>Under <b>Permissions → Repository permissions</b>, set <b>Contents</b> to <b>Read and write</b>.</li>
+          <li>Click <b>Generate token</b>, copy it and paste it above. Keep it private, like a password.</li>
+        </ol>
+      </details>
+    </section>
+
+    <div id="app" hidden>
+      <section>
+        <h2>New post</h2>
+        <form class="form" id="post-form">
+          <label>Photo
+            <input id="photo" type="file" accept="image/*" required>
+            <small>Resized to 2000px and stripped of hidden GPS data before upload.</small>
+          </label>
+          <img id="preview" class="preview" alt="Preview of the chosen photo" hidden>
+          <label>Caption
+            <textarea id="caption" maxlength="300" placeholder="What's the story?"></textarea>
+          </label>
+          <label>Location
+            <input id="location" maxlength="100" placeholder="e.g. Yosemite, California">
+          </label>
+          <label>Date
+            <input id="date" type="date" required>
+          </label>
+          <div class="actions"><button class="btn primary" id="post-btn" type="submit">Post photo</button></div>
+        </form>
+        <p class="status" id="status" aria-live="polite"></p>
+      </section>
+
+      <section>
+        <h2>Your posts <span class="muted" id="post-count"></span></h2>
+        <ul class="admin-list" id="post-list"></ul>
+      </section>
+
+      <button class="btn" id="logout" type="button">Sign out on this device</button>
+    </div>
+  </main>
+
+  <script src="js/admin.js"></script>
+</body>
+</html>

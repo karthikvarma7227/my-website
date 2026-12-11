@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About · Karthik Varma</title>
+  <meta name="description" content="A little about Karthik Varma.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="logo" href="index.html">Karthik<span>.</span></a>
+    <nav aria-label="Main">
+      <a href="index.html">Home</a>
+      <a href="work.html">Work</a>
+      <a href="photography.html">Photography</a>
+      <a href="about.html" aria-current="page">About</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="about-intro">
+      <!-- To use a real photo instead: <img class="avatar" src="images/me.jpg" alt="Karthik Varma"> -->
+      <div class="avatar" aria-hidden="true">KV</div>
+      <div>
+        <h1 class="page-title">About <span class="gradient">me</span></h1>
+        <!-- EDIT: a short intro in your own voice -->
+        <p class="lead">[A few sentences about you: where you're from, where you live now, what you care about, and what gets you up in the morning.]</p>
+      </div>
+    </div>
+
+    <section>
+      <h2>Things I'm into</h2>
+      <!-- EDIT: swap these for your own interests -->
+      <div class="grid">
+        <a class="card" href="photography.html">
+          <span class="emoji" aria-hidden="true">📷</span>
+          <h3>Photography</h3>
+          <p>[What you like to shoot and why.] See my photos →</p>
+        </a>
+        <article class="card">
+          <span class="emoji" aria-hidden="true">✈️</span>
+          <h3>[Interest]</h3>
+          <p>[A line about it.]</p>
+        </article>
+        <article class="card">
+          <span class="emoji" aria-hidden="true">🎧</span>
+          <h3>[Interest]</h3>
+          <p>[A line about it.]</p>
+        </article>
+      </div>
+    </section>
+
+    <section>
+      <h2>Quick facts</h2>
+      <!-- EDIT: a few fun facts -->
+      <ul class="tags">
+        <li>📍 Based in [City]</li>
+        <li>☕ [Coffee or tea?]</li>
+        <li>📚 Currently reading [Book]</li>
+        <li>🌍 [Number] countries visited</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Say hi</h2>
+      <p class="muted">Want to talk about work, photos, or anything else? <a href="work.html#contact">Here's how to reach me.</a></p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    © <span id="year"></span> Karthik Varma · <a href="https://github.com/karthikvarma7227">GitHub</a>
+  </footer>
+  <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+</body>
+</html>

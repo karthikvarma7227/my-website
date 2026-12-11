@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Karthik's Photography</title>
+  <meta name="description" content="Photos by Karthik Varma, with where and when they were taken.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="logo" href="index.html">Karthik<span>.</span></a>
+    <nav aria-label="Main">
+      <a href="index.html">Home</a>
+      <a href="work.html">Work</a>
+      <a href="photography.html" aria-current="page">Photography</a>
+      <a href="about.html">About</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1 class="page-title">Karthik's <span class="gradient">Photography</span></h1>
+    <p class="lead">Places I've been and moments I've caught. Click any photo to see it full size.</p>
+    <p class="muted" id="count" aria-live="polite"></p>
+    <div class="gallery" id="gallery"></div>
+    <p class="empty" id="empty" hidden>No photos yet. The first ones are on their way.</p>
+  </main>
+
+  <footer class="site-footer">
+    © <span id="year"></span> Karthik Varma · <a href="https://github.com/karthikvarma7227">GitHub</a>
+  </footer>
+
+  <dialog class="lightbox" id="lightbox" aria-label="Photo">
+    <button class="close" type="button" aria-label="Close">×</button>
+    <img alt="">
+    <div class="info"><p class="cap"></p><p class="meta"></p></div>
+  </dialog>
+
+  <script src="js/photos.js"></script>
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+    const open = setupLightbox();
+    const empty = document.getElementById('empty');
+    loadPosts().then(posts => {
+      if (!posts.length) { empty.hidden = false; return; }
+      document.getElementById('count').textContent = posts.length + (posts.length === 1 ? ' photo' : ' photos');
+      document.getElementById('gallery').append(...posts.map(p => photoCard(p, open)));
+    }).catch(() => {
+      empty.textContent = "Couldn't load the photos right now. Please refresh in a moment.";
+      empty.hidden = false;
+    });
+  </script>
+</body>
+</html>
