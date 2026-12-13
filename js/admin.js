@@ -18,6 +18,7 @@ async function gh(path, opts = {}) {
   });
   if (!res.ok) {
     const msg = (await res.json().catch(() => ({}))).message || res.statusText;
+    if (res.status === 403) throw new Error(`This token can’t post. On GitHub, set the token’s Contents permission to “Read and write”. (GitHub said: ${msg})`);
     throw new Error(`GitHub said: ${msg} (${res.status})`);
   }
   return res.status === 204 ? null : res.json();
@@ -129,8 +130,7 @@ $('login-form').addEventListener('submit', async e => {
   token = $('token').value.trim();
   loginStatus.textContent = 'Checking…';
   try {
-    const repo = await gh('');
-    if (!repo.permissions || !repo.permissions.push) throw new Error('This token can see the repo but can’t post to it.');
+    await gh(''); // proves the token is valid; GitHub can't tell us up front whether it may write
     localStorage.setItem('gh_token', token);
     $('token').value = '';
     loginStatus.textContent = '';

@@ -9,6 +9,7 @@
   let W, H, stars = [], sparks = [];
 
   function resize() {
+    if (hero.clientWidth === W && hero.clientHeight === H) return; // phone address bars fire resize while scrolling
     const dpr = Math.min(devicePixelRatio || 1, 2);
     W = hero.clientWidth; H = hero.clientHeight;
     canvas.width = W * dpr; canvas.height = H * dpr;
