@@ -36,10 +36,10 @@ img { display: block; max-width: 100%; }
 
 /* Home: full-screen photo with the name over it */
 .hero { position: relative; height: 100svh; min-height: 560px; color: #fff; overflow: hidden; background: var(--ink); }
-.hero > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 35%; transform: scale(1.1); animation: zoom 2.4s var(--ease) forwards; }
+.hero > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 65%; transform: scale(1.1); animation: zoom 2.4s var(--ease) forwards; }
 .hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, #00000066 0%, transparent 25%, transparent 45%, #000000bb 100%); }
 .hero .txt { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; padding: 0 var(--pad) clamp(28px, 6vh, 64px); }
-.hero h1 { font-size: clamp(52px, 11vw, 168px); font-weight: 600; letter-spacing: -.045em; line-height: .9; margin: 0; }
+.hero h1 { font-size: clamp(38px, 11vw, 168px); font-weight: 600; letter-spacing: -.045em; line-height: .9; margin: 0; }
 .hero h1 > span { display: block; }
 .hero .sub { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 16px; margin-top: 22px; }
 .hero .sub p { margin: 0; font-size: clamp(16px, 1.6vw, 19px); max-width: 38ch; opacity: .92; }
