@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Option A · Karthik Varma Pusapati</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root { --paper: #f2eee6; --ink: #161513; --soft: #6b675f; --line: #d8d1c4; --accent: #b8430f; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.6 Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; }
+    img { display: block; max-width: 100%; }
+    .wrap { max-width: 1240px; margin: 0 auto; padding: 0 clamp(20px, 4vw, 48px); }
+    .serif { font-family: "Instrument Serif", Georgia, serif; font-weight: 400; }
+
+    header { display: flex; justify-content: space-between; align-items: center; padding: 22px 0; font-size: 14px; }
+    header .name { text-decoration: none; font-weight: 500; }
+    header nav { display: flex; gap: clamp(14px, 3vw, 28px); }
+    header nav a { text-decoration: none; color: var(--soft); transition: color .2s; }
+    header nav a:hover { color: var(--ink); }
+
+    h1 { font-size: clamp(64px, 14.5vw, 200px); line-height: .86; letter-spacing: -.025em; margin: clamp(24px, 5vw, 56px) 0 0; }
+    h1 span { display: block; overflow: hidden; }
+    h1 span i { display: block; font-style: normal; animation: rise 1s cubic-bezier(.2, .8, .2, 1) both; }
+    h1 span:nth-child(2) i { animation-delay: .12s; font-style: italic; color: var(--accent); }
+    @keyframes rise { from { transform: translateY(105%); } }
+
+    .hero { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(24px, 6vw, 96px); align-items: end; margin-top: clamp(32px, 6vw, 72px); padding-bottom: clamp(56px, 9vw, 112px); border-bottom: 1px solid var(--line); }
+    .hero .lead { font-size: clamp(20px, 2.2vw, 26px); line-height: 1.45; margin: 0 0 28px; max-width: 26ch; }
+    .meta { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 14px; color: var(--soft); margin-bottom: 28px; }
+    .meta b { font-weight: 500; color: var(--ink); }
+    .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #16a34a; margin-right: 8px; box-shadow: 0 0 0 4px #16a34a26; }
+    .btns { display: flex; flex-wrap: wrap; gap: 12px; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 13px 22px; border-radius: 999px; border: 1px solid var(--ink); text-decoration: none; font-size: 15px; font-weight: 500; transition: background .25s, color .25s; }
+    .btn.solid { background: var(--ink); color: var(--paper); }
+    .btn:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .photo { aspect-ratio: 4 / 5; overflow: hidden; border-radius: 4px; }
+    .photo img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.08); animation: settle 1.6s cubic-bezier(.2, .8, .2, 1) .2s forwards; }
+    @keyframes settle { to { transform: scale(1); } }
+
+    .label { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--soft); margin: clamp(56px, 8vw, 96px) 0 20px; }
+    .index { border-top: 1px solid var(--line); }
+    .row { display: grid; grid-template-columns: 64px 1fr 1fr 32px; align-items: center; gap: 16px; padding: clamp(18px, 2.5vw, 28px) 0; border-bottom: 1px solid var(--line); text-decoration: none; transition: padding .35s, background .35s, color .35s; }
+    .row .num { font-size: 13px; color: var(--soft); }
+    .row .t { font-size: clamp(40px, 6vw, 76px); line-height: 1; }
+    .row .d { color: var(--soft); max-width: 36ch; }
+    .row .arrow { font-size: 22px; transition: transform .35s; }
+    .row:hover { background: var(--ink); color: var(--paper); padding-left: 20px; padding-right: 20px; }
+    .row:hover .d, .row:hover .num { color: #bdb7ab; }
+    .row:hover .arrow { transform: rotate(45deg); }
+
+    .numbers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+    .numbers div { border-top: 1px solid var(--ink); padding-top: 16px; }
+    .numbers strong { display: block; font-size: clamp(56px, 7vw, 96px); line-height: 1; }
+    .numbers span { color: var(--soft); font-size: 15px; }
+
+    footer { margin-top: clamp(72px, 10vw, 140px); padding: clamp(48px, 7vw, 88px) 0 32px; border-top: 1px solid var(--line); }
+    footer .say { font-size: clamp(44px, 8vw, 112px); line-height: .95; margin: 0 0 24px; }
+    footer .mail { font-size: clamp(18px, 2.4vw, 28px); text-decoration-thickness: 1px; text-underline-offset: 6px; }
+    footer .mail:hover { color: var(--accent); }
+    footer .small { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-top: 64px; font-size: 13px; color: var(--soft); }
+
+    .in { opacity: 0; transform: translateY(24px); transition: opacity .8s, transform .8s cubic-bezier(.2, .8, .2, 1); }
+    .in.on { opacity: 1; transform: none; }
+
+    @media (max-width: 760px) {
+      .hero { grid-template-columns: 1fr; }
+      .photo { order: -1; aspect-ratio: 4 / 4.4; }
+      .row { grid-template-columns: 40px 1fr 24px; }
+      .row .d { grid-column: 2; grid-row: 2; font-size: 15px; }
+      .row .arrow { grid-row: 1; grid-column: 3; }
+      .numbers { grid-template-columns: 1fr; }
+      header nav a:first-child { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .in { opacity: 1; transform: none; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="name" href="/">Karthik Varma Pusapati</a>
+      <nav><a href="/">Home</a><a href="/work">Work</a><a href="/photography">Photography</a><a href="/about">About</a></nav>
+    </header>
+
+    <h1 class="serif"><span><i>Karthik</i></span><span><i>Varma.</i></span></h1>
+
+    <div class="hero">
+      <div>
+        <p class="lead serif">Project manager and business systems analyst, leading AI and automation projects in mortgage lending.</p>
+        <div class="meta">
+          <span><span class="dot"></span><b>Now</b> · Longbridge Financial</span>
+          <span><b>Based</b> · Dallas, TX</span>
+          <span><b>9+ yrs</b> · banking &amp; lending</span>
+        </div>
+        <div class="btns">
+          <a class="btn solid" href="/work">See my work →</a>
+          <a class="btn" href="/resume.pdf" download="Karthik-Varma-Pusapati-Resume.pdf">Résumé</a>
+        </div>
+      </div>
+      <div class="photo"><img src="/images/home.jpg" alt="Karthik on a ferry with the New York City skyline behind him" width="768" height="1024"></div>
+    </div>
+
+    <p class="label in">Index</p>
+    <nav class="index in" aria-label="Sections">
+      <a class="row" href="/work"><span class="num">01</span><span class="t serif">Work</span><span class="d">AI &amp; automation at Longbridge. Before that, Citizens, Flagstar, Caliber and Bank of America.</span><span class="arrow">↗</span></a>
+      <a class="row" href="/photography"><span class="num">02</span><span class="t serif">Photography</span><span class="d">Places I've been and moments I've caught, posted as I go.</span><span class="arrow">↗</span></a>
+      <a class="row" href="/about"><span class="num">03</span><span class="t serif">About</span><span class="d">How a computer science grad ended up where banking, systems and data meet.</span><span class="arrow">↗</span></a>
+    </nav>
+
+    <p class="label in">In numbers</p>
+    <div class="numbers in">
+      <div><strong class="serif">9+</strong><span>years in banking and lending systems</span></div>
+      <div><strong class="serif">~40%</strong><span>less manual reconciliation and reporting effort</span></div>
+      <div><strong class="serif">50%+</strong><span>faster reporting with automated dashboards</span></div>
+    </div>
+
+    <footer>
+      <p class="say serif">Let's <i>talk.</i></p>
+      <a class="mail" href="mailto:karthikvarmapusapati@gmail.com">karthikvarmapusapati@gmail.com</a>
+      <div class="small"><span>© <span id="y"></span> Karthik Varma Pusapati</span><a href="https://github.com/karthikvarma7227">GitHub</a></div>
+    </footer>
+  </div>
+  <script>
+    document.getElementById('y').textContent = new Date().getFullYear();
+    const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add('on')), { rootMargin: '0px 0px -8% 0px' });
+    document.querySelectorAll('.in').forEach(el => io.observe(el));
+  </script>
+</body>
+</html>

@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Option B · Karthik Varma Pusapati</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg: #09090b; --card: #131316; --line: #ffffff14; --text: #f4f4f5; --soft: #a1a1aa; --dim: #71717a; --accent: #a3e635; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.55 Geist, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    img { display: block; max-width: 100%; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px 48px; }
+
+    header { position: sticky; top: 12px; z-index: 5; display: flex; justify-content: space-between; align-items: center; margin: 12px auto 20px; padding: 8px 8px 8px 18px; border: 1px solid var(--line); border-radius: 999px; background: #131316cc; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); font-size: 14px; }
+    header .name { font-weight: 600; }
+    header nav { display: flex; gap: 4px; }
+    header nav a { padding: 8px 14px; border-radius: 999px; color: var(--soft); transition: background .2s, color .2s; }
+    header nav a:hover, header nav a.on { background: #ffffff12; color: var(--text); }
+
+    .grid { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: minmax(170px, auto); grid-auto-flow: dense; gap: 12px; }
+    .card { position: relative; overflow: hidden; background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 24px; display: flex; flex-direction: column; justify-content: space-between; transition: border-color .3s, transform .3s; opacity: 0; transform: translateY(16px); animation: up .7s cubic-bezier(.2, .8, .2, 1) forwards; }
+    .card::before { content: ""; position: absolute; inset: 0; background: radial-gradient(420px circle at var(--x, 50%) var(--y, 50%), #ffffff10, transparent 45%); opacity: 0; transition: opacity .3s; pointer-events: none; }
+    .card:hover::before { opacity: 1; }
+    a.card:hover, .card:hover { border-color: #ffffff2e; }
+    @keyframes up { to { opacity: 1; transform: none; } }
+    .card:nth-child(2) { animation-delay: .06s; } .card:nth-child(3) { animation-delay: .12s; } .card:nth-child(4) { animation-delay: .18s; }
+    .card:nth-child(5) { animation-delay: .24s; } .card:nth-child(6) { animation-delay: .3s; } .card:nth-child(7) { animation-delay: .36s; } .card:nth-child(8) { animation-delay: .42s; }
+
+    .kicker { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+    .go { position: absolute; top: 20px; right: 20px; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: #ffffff10; color: var(--soft); transition: transform .3s, background .3s, color .3s; }
+    a.card:hover .go { transform: rotate(-45deg); background: var(--accent); color: #0b0b0c; }
+
+    .intro { grid-column: span 2; grid-row: span 2; }
+    .intro h1 { font-size: clamp(36px, 5vw, 56px); line-height: 1.02; letter-spacing: -.035em; font-weight: 600; margin: 12px 0 16px; }
+    .intro h1 span { color: var(--soft); }
+    .intro p { color: var(--soft); font-size: 16px; max-width: 40ch; margin: 0; }
+    .avail { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: #a3e6351a; color: var(--accent); font-size: 13px; width: fit-content; }
+    .avail i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); animation: pulse 2s infinite; }
+    @keyframes pulse { 50% { opacity: .35; } }
+    .btns { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 24px; }
+    .btn { padding: 11px 18px; border-radius: 999px; font-weight: 500; font-size: 14px; border: 1px solid var(--line); transition: background .2s, color .2s; }
+    .btn.solid { background: var(--text); color: var(--bg); border-color: var(--text); }
+    .btn:hover { background: var(--accent); color: #0b0b0c; border-color: var(--accent); }
+
+    .pic { padding: 0; grid-row: span 2; }
+    .pic img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s cubic-bezier(.2, .8, .2, 1); }
+    .pic:hover img { transform: scale(1.05); }
+    .pic .tag { position: absolute; left: 14px; bottom: 14px; padding: 6px 12px; border-radius: 999px; background: #09090bb3; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); font-size: 12px; }
+
+    .now h2, .stat h2 { font-size: 22px; font-weight: 600; letter-spacing: -.02em; margin: 6px 0 4px; }
+    .now p, .stat p, .loc p { margin: 0; color: var(--soft); font-size: 14px; }
+    .stat strong { font-size: 56px; font-weight: 600; letter-spacing: -.05em; line-height: 1; color: var(--accent); }
+    .loc .time { font-size: 40px; font-weight: 600; letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+
+    .photos { grid-column: span 2; padding: 0; min-height: 260px; }
+    .photos img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .8s cubic-bezier(.2, .8, .2, 1); }
+    .photos::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 40%, #000000cc); }
+    .photos:hover img { transform: scale(1.05); }
+    .photos .txt { position: relative; z-index: 1; margin-top: auto; padding: 24px; }
+    .photos h2 { font-size: 26px; font-weight: 600; letter-spacing: -.02em; margin: 4px 0 0; }
+
+    .contact { grid-column: span 4; }
+    .cv h2 { font-size: 22px; font-weight: 600; letter-spacing: -.02em; margin: 6px 0 4px; }
+    .cv p { margin: 0; color: var(--soft); font-size: 14px; }
+    .contact h2 { font-size: clamp(24px, 3vw, 32px); font-weight: 600; letter-spacing: -.03em; margin: 6px 0 0; }
+    .links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+    .links a { padding: 9px 14px; border-radius: 999px; background: #ffffff0d; font-size: 14px; transition: background .2s, color .2s; }
+    .links a:hover { background: var(--text); color: var(--bg); }
+
+    footer { margin-top: 28px; text-align: center; color: var(--dim); font-size: 13px; }
+
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: repeat(2, 1fr); }
+      .intro, .photos, .contact { grid-column: span 2; }
+      .intro { grid-row: auto; }
+      .pic { grid-row: span 2; min-height: 340px; }
+    }
+    @media (max-width: 560px) {
+      header nav a:first-child { display: none; }
+      header nav a { padding: 8px 10px; }
+      .grid { grid-auto-rows: minmax(150px, auto); }
+      .card { padding: 20px; border-radius: 20px; }
+      .pic, .photos { padding: 0; }
+      .pic { grid-column: span 2; min-height: 420px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .card { opacity: 1; transform: none; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="name" href="/">Karthik Varma</a>
+      <nav><a class="on" href="/">Home</a><a href="/work">Work</a><a href="/photography">Photos</a><a href="/about">About</a></nav>
+    </header>
+
+    <main class="grid">
+      <section class="card intro">
+        <span class="avail"><i></i>Open to conversations</span>
+        <div>
+          <h1>Karthik Varma Pusapati. <span>I make banks and lenders run on better systems.</span></h1>
+          <p>Project manager and business systems analyst. Today I lead AI and automation projects at Longbridge Financial.</p>
+          <div class="btns">
+            <a class="btn solid" href="/work">See my work</a>
+            <a class="btn" href="/resume.pdf" download="Karthik-Varma-Pusapati-Resume.pdf">Download résumé</a>
+          </div>
+        </div>
+      </section>
+
+      <div class="card pic"><img src="/images/home.jpg" alt="Karthik on a ferry with the New York City skyline behind him" width="768" height="1024"><span class="tag">📍 New York Harbor</span></div>
+
+      <a class="card now" href="/work">
+        <span class="go">→</span>
+        <span class="kicker">Now</span>
+        <div><h2>Longbridge Financial</h2><p>Project Manager · AI &amp; automation</p></div>
+      </a>
+
+      <div class="card stat">
+        <span class="kicker">Experience</span>
+        <div><strong>9+</strong><p>years across Citizens, Flagstar, Caliber and Bank of America</p></div>
+      </div>
+
+      <div class="card loc">
+        <span class="kicker">Dallas, TX</span>
+        <div><div class="time" id="time">--:--</div><p>my local time</p></div>
+      </div>
+
+      <a class="card photos" href="/photography">
+        <img src="/images/about.jpg" alt="" width="719" height="900" style="object-position: 50% 30%">
+        <span class="go" style="z-index:2">→</span>
+        <div class="txt"><span class="kicker" style="color:#d4d4d8">Photography</span><h2>Places I've been</h2></div>
+      </a>
+
+      <a class="card cv" href="/resume.pdf" download="Karthik-Varma-Pusapati-Resume.pdf">
+        <span class="go">↓</span>
+        <span class="kicker">Résumé</span>
+        <div><h2>Download PDF</h2><p>Full history, skills and certifications</p></div>
+      </a>
+
+      <section class="card contact">
+        <span class="kicker">Get in touch</span>
+        <div>
+          <h2>Have a project or a role in mind? Let's talk.</h2>
+          <div class="links">
+            <a href="mailto:karthikvarmapusapati@gmail.com">Email</a>
+            <a href="https://github.com/karthikvarma7227">GitHub</a>
+            <a href="/about">About me</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>© <span id="y"></span> Karthik Varma Pusapati</footer>
+  </div>
+  <script>
+    document.getElementById('y').textContent = new Date().getFullYear();
+    const t = document.getElementById('time');
+    const tick = () => { t.textContent = new Date().toLocaleTimeString('en-US', { timeZone: 'America/Chicago', hour: 'numeric', minute: '2-digit' }); };
+    tick(); setInterval(tick, 10000);
+    // Soft spotlight that follows the cursor inside each card
+    document.querySelectorAll('.card').forEach(c => c.addEventListener('pointermove', e => {
+      const r = c.getBoundingClientRect();
+      c.style.setProperty('--x', e.clientX - r.left + 'px');
+      c.style.setProperty('--y', e.clientY - r.top + 'px');
+    }));
+  </script>
+</body>
+</html>
