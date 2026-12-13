@@ -5,11 +5,6 @@ document.getElementById('year').textContent = new Date().getFullYear();
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const mouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-// Lists come in one item after another
-document.querySelectorAll('.jobs.in, .numbers.in, .strip.in').forEach(list => {
-  list.classList.add('stag');
-  [...list.children].forEach((el, i) => el.style.setProperty('--i', Math.min(i, 8)));
-});
 
 // Big titles build letter by letter; screen readers still get the plain title
 if (!calm) document.querySelectorAll('.hero h1, .page-hero h1').forEach(h1 => {
@@ -37,35 +32,40 @@ document.querySelectorAll('.rise').forEach(el => el.addEventListener('animatione
   if (e.target === el) el.classList.remove('rise', 'd1', 'd2');
 }));
 
-// Impact numbers count up from 0, keeping their "~", "+", "%" or "yrs"
-const counters = [...document.querySelectorAll('.numbers strong')].map(el => {
-  const m = el.textContent.match(/^(\D*)(\d+)(.*)$/);
-  return m && !calm ? { el, pre: m[1], to: +m[2], post: m[3] } : null;
-}).filter(Boolean);
-counters.forEach(c => { c.el.textContent = c.pre + '0' + c.post; });
-const count = c => {
-  const t0 = performance.now();
-  const step = now => {
-    const p = Math.min(1, (now - t0) / 1400);
-    c.el.textContent = c.pre + Math.round(c.to * (1 - (1 - p) ** 3)) + c.post;
-    if (p < 1) requestAnimationFrame(step);
-  };
-  requestAnimationFrame(step);
-};
+// Content eases in as it scrolls into view: lists one item after another, numbers counting up from 0
+// (keeping their "~", "+", "%" or "yrs"). Pages that fill a section after loading mark it data-wait and call siteEnter(section).
+const io = 'IntersectionObserver' in window && new IntersectionObserver(entries => entries.forEach(e => {
+  if (!e.isIntersecting) return;
+  io.unobserve(e.target);
+  e.target.count ? e.target.count() : e.target.classList.add('on');
+}), { rootMargin: '0px 0px -8% 0px' });
 
-if ('IntersectionObserver' in window) {
-  const io = new IntersectionObserver(entries => entries.forEach(e => {
-    if (!e.isIntersecting) return;
-    io.unobserve(e.target);
-    const c = counters.find(c => c.el === e.target);
-    c ? count(c) : e.target.classList.add('on');
-  }), { rootMargin: '0px 0px -8% 0px' });
-  document.querySelectorAll('.in').forEach(el => io.observe(el));
-  counters.forEach(c => io.observe(c.el));
-} else {
-  document.querySelectorAll('.in').forEach(el => el.classList.add('on'));
-  counters.forEach(c => { c.el.textContent = c.pre + c.to + c.post; });
+function enter(scope) {
+  const all = sel => [...(scope.matches && scope.matches(sel) ? [scope] : []), ...scope.querySelectorAll(sel)].filter(el => !el.closest('[data-wait]'));
+  all('.jobs.in, .numbers.in, .strip.in').forEach(list => {
+    list.classList.add('stag');
+    [...list.children].forEach((el, i) => el.style.setProperty('--i', Math.min(i, 8)));
+  });
+  all('.numbers strong').forEach(el => {
+    const m = el.textContent.match(/^(\D*)(\d+)(.*)$/);
+    if (!m || calm || !io) return;
+    const [, pre, to, post] = m;
+    el.textContent = pre + '0' + post;
+    el.count = () => {
+      const t0 = performance.now();
+      const step = now => {
+        const p = Math.min(1, (now - t0) / 1400);
+        el.textContent = pre + Math.round(to * (1 - (1 - p) ** 3)) + post;
+        if (p < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    };
+    io.observe(el);
+  });
+  all('.in').forEach(el => io ? io.observe(el) : el.classList.add('on'));
 }
+window.siteEnter = el => { el.removeAttribute('data-wait'); enter(el); };
+enter(document);
 
 document.querySelectorAll('.statement').forEach(st => {
   const text = st.textContent.trim().split(/\s+/);
@@ -87,6 +87,8 @@ document.querySelectorAll('.statement').forEach(st => {
 const bar = document.querySelector('.bar');
 const heroImg = document.querySelector('.hero > img');
 const drift = document.querySelector('.hero .txt, .page-hero .wrap');
+// Big photo sections that grow to full width as you scroll through them (CSS reads --s, 0 to 1)
+const features = calm ? [] : [...document.querySelectorAll('.feature')];
 bar.classList.add('fixed');
 let lastY = scrollY, ticking = false;
 const onScroll = () => {
@@ -95,6 +97,10 @@ const onScroll = () => {
   bar.classList.toggle('solid', y > 60);
   bar.classList.toggle('away', y > vh * .6 && y > lastY);
   lastY = y;
+  features.forEach(f => {
+    const r = f.getBoundingClientRect();
+    f.style.setProperty('--s', Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - vh))).toFixed(3));
+  });
   if (calm || y > vh * 1.2) return;
   if (heroImg) heroImg.style.translate = `0 ${y * .35}px`;
   if (drift) { drift.style.translate = `0 ${y * .18}px`; drift.style.opacity = Math.max(0, 1 - y / (vh * .7)); }

@@ -1,0 +1,404 @@
+{
+  "visited": [
+    "acadia",
+    "arches",
+    "badlands",
+    "biscayne",
+    "black-canyon",
+    "bryce-canyon",
+    "canyonlands",
+    "capitol-reef",
+    "carlsbad-caverns",
+    "channel-islands",
+    "crater-lake",
+    "death-valley",
+    "everglades",
+    "grand-canyon",
+    "grand-teton",
+    "great-sand-dunes",
+    "great-smoky-mountains",
+    "guadalupe-mountains",
+    "hot-springs",
+    "joshua-tree",
+    "kings-canyon",
+    "lassen",
+    "mammoth-cave",
+    "new-river-gorge",
+    "petrified-forest",
+    "pinnacles",
+    "redwood",
+    "rocky-mountain",
+    "saguaro",
+    "sequoia",
+    "shenandoah",
+    "theodore-roosevelt",
+    "white-sands",
+    "wind-cave",
+    "yellowstone",
+    "yosemite",
+    "zion"
+  ],
+  "albums": [
+    {
+      "park": "rocky-mountain",
+      "photos": [
+        {
+          "image": "images/parks/rocky-mountain.jpg",
+          "caption": "Dream Lake, with a hint of rainbow",
+          "story": "Dream Lake sits at about 9,900 feet, right below Hallett Peak, a short hike up from Bear Lake. Look closely at the cliff on the left for the rainbow. Trail Ridge Road, the park’s famous drive, climbs past 12,000 feet."
+        }
+      ]
+    },
+    {
+      "park": "black-canyon",
+      "photos": [
+        {
+          "image": "images/parks/black-canyon.jpg",
+          "caption": "Straight down to the river",
+          "story": "Some of the steepest cliffs in North America drop more than 2,000 feet to the Gunnison River. Parts of the gorge get only about 33 minutes of sunlight a day, which is how it got its name. The Painted Wall, the tallest cliff in Colorado, is about 2,250 feet high."
+        }
+      ]
+    },
+    {
+      "park": "arches",
+      "photos": [
+        {
+          "image": "images/parks/arches.jpg",
+          "caption": "Delicate Arch and the moon",
+          "story": "Delicate Arch is about 52 feet tall, the best known of the park’s 2,000+ arches. The hike out to it is about 3 miles round trip over open slickrock. The arches formed as salt beds deep underground shifted and the sandstone above cracked and wore away."
+        }
+      ]
+    },
+    {
+      "park": "yosemite",
+      "photos": [
+        {
+          "image": "images/parks/yosemite.jpg",
+          "caption": "El Capitan and Half Dome",
+          "story": "El Capitan on the left and Half Dome in the distance, above a valley full of pines. El Capitan rises about 3,000 feet from the valley floor, a granite wall that climbers spend days on. Half Dome stands nearly 4,800 feet above the valley."
+        }
+      ]
+    },
+    {
+      "park": "badlands",
+      "photos": [
+        {
+          "image": "images/parks/badlands.jpg",
+          "caption": "Ridges for miles",
+          "story": "The Badlands erode about an inch a year, so these ridges are always changing. The rock layers hold one of the world’s richest fossil beds, with ancient rhinos, horses and saber-toothed cats. Around them is a wide mixed-grass prairie, home to bison and prairie dogs."
+        }
+      ]
+    },
+    {
+      "park": "theodore-roosevelt",
+      "photos": [
+        {
+          "image": "images/parks/theodore-roosevelt.jpg",
+          "caption": "Wild horse in the sagebrush",
+          "story": "Wild horses still roam the park’s South Unit. Theodore Roosevelt first came to the North Dakota badlands in 1883 to hunt bison and later ran cattle ranches here. He said he never would have been president if not for his time in North Dakota."
+        }
+      ]
+    },
+    {
+      "park": "crater-lake",
+      "photos": [
+        {
+          "image": "images/parks/crater-lake.jpg",
+          "caption": "The Milky Way",
+          "story": "Far from city lights, the Milky Way fills the sky over the pines. Crater Lake is the deepest lake in the United States, about 1,943 feet deep. It formed when Mount Mazama collapsed after a huge eruption about 7,700 years ago."
+        }
+      ]
+    },
+    {
+      "park": "new-river-gorge",
+      "photos": [
+        {
+          "image": "images/parks/new-river-gorge.jpg",
+          "caption": "The New River Gorge Bridge",
+          "story": "The bridge crosses the gorge about 876 feet above the New River. When it opened in 1977, it was the longest single-span arch bridge in the world. Every October on Bridge Day, it closes to traffic and people BASE jump off it."
+        }
+      ]
+    },
+    {
+      "park": "acadia",
+      "photos": [
+        {
+          "image": "images/parks/acadia.jpg",
+          "caption": "First light, moon still up",
+          "story": "Dawn on the Maine coast, with fog over the water and the moon still in the sky. Acadia was the first national park east of the Mississippi River. For part of the year, Cadillac Mountain here is one of the first places in the country to see the sunrise."
+        }
+      ]
+    },
+    {
+      "park": "yellowstone",
+      "photos": [
+        {
+          "image": "images/parks/yellowstone.jpg",
+          "caption": "Upper Falls of the Yellowstone",
+          "story": "The Upper Falls drops about 109 feet, with Chittenden Bridge crossing the river above it. Just downstream, the Lower Falls drops 308 feet into the Grand Canyon of the Yellowstone. Yellowstone became the world’s first national park in 1872."
+        }
+      ]
+    },
+    {
+      "park": "great-sand-dunes",
+      "photos": [
+        {
+          "image": "images/parks/great-sand-dunes.jpg",
+          "caption": "Can you spot the hiker?",
+          "story": "These are the tallest dunes in North America, about 750 feet high. The hiker on the right shows the scale. The sand blew in over thousands of years and got trapped against the Sangre de Cristo Mountains."
+        }
+      ]
+    },
+    {
+      "park": "redwood",
+      "photos": [
+        {
+          "image": "images/parks/redwood-fern-canyon.jpg",
+          "caption": "Fern Canyon",
+          "story": "Walls of ferns up to 50 feet high line this narrow canyon. It’s in Prairie Creek Redwoods State Park, one of the parks run together with Redwood National Park. Scenes from The Lost World: Jurassic Park were filmed here."
+        },
+        {
+          "image": "images/parks/redwood-meadow.jpg",
+          "caption": "Meadow below the hills",
+          "story": "Open meadows break up the forest here. Roosevelt elk often graze in the park’s prairies. Coast redwoods, the tallest trees on Earth, grow in the foggy hills around them, some more than 370 feet tall."
+        }
+      ]
+    },
+    {
+      "park": "shenandoah",
+      "photos": [
+        {
+          "image": "images/parks/shenandoah.jpg",
+          "caption": "Taking in the Blue Ridge",
+          "story": "A break on the trail, looking out over ridge after ridge of the Blue Ridge Mountains. Skyline Drive runs 105 miles along the crest of the park, and the Appalachian Trail follows the ridge for about 100 miles. The blue haze that gives the mountains their name comes from the trees themselves."
+        }
+      ]
+    },
+    {
+      "park": "hot-springs",
+      "photos": [
+        {
+          "image": "images/parks/hot-springs.jpg",
+          "caption": "Stained glass over the bathhouse",
+          "story": "The Fordyce Bathhouse on Bathhouse Row, where people once came to soak in the springs. Today it’s the park’s visitor center. The spring water fell as rain more than 4,000 years ago and comes back up at about 143°F."
+        }
+      ]
+    },
+    {
+      "park": "bryce-canyon",
+      "photos": [
+        {
+          "image": "images/parks/bryce-canyon.jpg",
+          "caption": "Natural Bridge",
+          "story": "Despite the name, Natural Bridge is an arch, shaped by wind, rain and frost. Bryce isn’t really a canyon either. It’s a row of natural amphitheaters filled with hoodoos, and it has more of these rock spires than anywhere else on Earth."
+        }
+      ]
+    },
+    {
+      "park": "zion",
+      "photos": [
+        {
+          "image": "images/parks/zion.jpg",
+          "caption": "Clouds over the cliffs",
+          "story": "Zion’s sandstone cliffs rise about 2,000 feet above the canyon floor. The Virgin River carved the canyon, and in The Narrows you hike right up the river between the walls. Zion was Utah’s first national park."
+        }
+      ]
+    },
+    {
+      "park": "petrified-forest",
+      "photos": [
+        {
+          "image": "images/parks/petrified-forest.jpg",
+          "caption": "Logs turned to stone",
+          "story": "These logs are more than 200 million years old and have turned to quartz. Minerals in groundwater slowly replaced the wood, which is where the bright colors come from. The park is also the only national park with a stretch of old Route 66."
+        }
+      ]
+    },
+    {
+      "park": "saguaro",
+      "photos": [
+        {
+          "image": "images/parks/saguaro.jpg",
+          "caption": "Arms up",
+          "story": "Saguaros can live for more than 150 years and grow for decades before their first arm appears. They grow naturally only in the Sonoran Desert. After a good rain, a full-grown saguaro can weigh several thousand pounds, most of it water."
+        }
+      ]
+    },
+    {
+      "park": "capitol-reef",
+      "photos": [
+        {
+          "image": "images/parks/capitol-reef.jpg",
+          "caption": "Chimney Rock",
+          "story": "A tower of red rock rising above the desert, right off the highway. The park protects the Waterpocket Fold, a wrinkle in the Earth’s crust nearly 100 miles long. Early travelers called it a reef because it blocked their way, and its white domes looked like the Capitol."
+        }
+      ]
+    },
+    {
+      "park": "canyonlands",
+      "photos": [
+        {
+          "image": "images/parks/canyonlands.jpg",
+          "caption": "Canyons all the way down",
+          "story": "The Colorado and Green rivers carved this maze of canyons, layer by layer. The rivers split the park into districts: Island in the Sky, The Needles and The Maze. The Maze is one of the most remote places in the lower 48 states."
+        }
+      ]
+    },
+    {
+      "park": "pinnacles",
+      "photos": [
+        {
+          "image": "images/parks/pinnacles.jpg",
+          "caption": "Rock spires in the sun",
+          "story": "These spires are what’s left of an ancient volcano that the San Andreas Fault carried about 195 miles. California condors were released back into the wild here, and you can sometimes see them soaring over the rocks. Pinnacles became a national park in 2013."
+        }
+      ]
+    },
+    {
+      "park": "joshua-tree",
+      "photos": [
+        {
+          "image": "images/parks/joshua-tree.jpg",
+          "caption": "The namesake",
+          "story": "Joshua trees aren’t really trees. They’re a kind of yucca. The park sits where two deserts meet, the Mojave and the Colorado, and Joshua trees grow on the higher, cooler Mojave side."
+        }
+      ]
+    },
+    {
+      "park": "grand-teton",
+      "photos": [
+        {
+          "image": "images/parks/grand-teton.jpg",
+          "caption": "Peaks across the lake",
+          "story": "The Teton Range rises straight out of the valley, with no foothills in front of it. Grand Teton tops out at 13,775 feet, more than 7,000 feet above Jackson Hole. It’s one of the youngest ranges in the Rockies and is still rising along the Teton Fault."
+        }
+      ]
+    },
+    {
+      "park": "grand-canyon",
+      "photos": [
+        {
+          "image": "images/parks/grand-canyon.jpg",
+          "caption": "Layers on layers",
+          "story": "The canyon is about a mile deep. Each band of color is a different layer of rock. The oldest rocks at the bottom are nearly 2 billion years old, and the Colorado River runs 277 miles through the park."
+        }
+      ]
+    },
+    {
+      "park": "channel-islands",
+      "photos": [
+        {
+          "image": "images/parks/channel-islands.jpg",
+          "caption": "A lone sailboat in the cove",
+          "story": "The Channel Islands are sometimes called the Galápagos of North America. Five islands make up the park, home to about 145 kinds of plants and animals found nowhere else, like the island fox. The only way out there is by boat or small plane."
+        }
+      ]
+    },
+    {
+      "park": "death-valley",
+      "photos": [
+        {
+          "image": "images/parks/death-valley.jpg",
+          "caption": "Salt flats from above",
+          "story": "The salt flats of Badwater Basin, the lowest point in North America at 282 feet below sea level. Death Valley also holds the hottest air temperature ever recorded on Earth, 134°F in 1913. It’s the largest national park in the lower 48 states."
+        }
+      ]
+    },
+    {
+      "park": "kings-canyon",
+      "photos": [
+        {
+          "image": "images/parks/kings-canyon.jpg",
+          "caption": "Sun over the ridges",
+          "story": "Kings Canyon has some of the deepest canyons in the country, over 8,000 feet deep in places. That’s deeper than the Grand Canyon. The park is also home to the General Grant Tree, known as the Nation’s Christmas Tree."
+        }
+      ]
+    },
+    {
+      "park": "sequoia",
+      "photos": [
+        {
+          "image": "images/parks/sequoia.jpg",
+          "caption": "Looking up at the giants",
+          "story": "Giant sequoias are the largest trees on Earth by volume. The biggest of them all, the General Sherman Tree, is about 275 feet tall and more than 2,000 years old. Sequoia was set aside in 1890, one of the oldest national parks in the country."
+        }
+      ]
+    },
+    {
+      "park": "lassen",
+      "photos": [
+        {
+          "image": "images/parks/lassen.jpg",
+          "caption": "Snow on the summit",
+          "story": "Lassen Volcanic is one of the few places in the world with all four types of volcanoes. Lassen Peak last erupted between 1914 and 1917. You can still see steaming vents and boiling mud pots at Bumpass Hell, and snow often stays on the summit well into summer."
+        }
+      ]
+    },
+    {
+      "park": "guadalupe-mountains",
+      "photos": [
+        {
+          "image": "images/parks/guadalupe-mountains.jpg",
+          "caption": "El Capitan of Texas",
+          "story": "El Capitan is part of a fossil reef from an ancient sea that once covered this area. The Capitan Reef formed about 265 million years ago and is one of the best-preserved fossil reefs in the world. Right next to it is Guadalupe Peak, the highest point in Texas at 8,751 feet."
+        }
+      ]
+    },
+    {
+      "park": "carlsbad-caverns",
+      "photos": [
+        {
+          "image": "images/parks/carlsbad-caverns.jpg",
+          "caption": "Curtains of stone",
+          "story": "Formations like these grow drop by drop, over thousands of years. The Big Room is one of the largest cave chambers in North America, about the size of six football fields. From spring to fall, hundreds of thousands of bats fly out of the cave at sunset."
+        },
+        {
+          "image": "images/parks/carlsbad-caverns-2.jpg",
+          "caption": "Carved by dripping water",
+          "story": "The park protects more than 119 known caves. Most were carved by sulfuric acid, formed when gas from oil deposits deep underground mixed with groundwater. You can walk in through the natural entrance, a trail that drops about 750 feet."
+        }
+      ]
+    },
+    {
+      "park": "wind-cave",
+      "photos": [
+        {
+          "image": "images/parks/wind-cave.jpg",
+          "caption": "Down into Wind Cave",
+          "story": "Wind Cave is one of the longest caves in the world and is known for its honeycomb-like boxwork. About 95% of all the boxwork found on Earth is here. The cave is named for the wind that blows in and out of its entrance as the air pressure outside changes."
+        }
+      ]
+    },
+    {
+      "park": "white-sands",
+      "photos": [
+        {
+          "image": "images/parks/white-sands.jpg",
+          "caption": "Sunset over the dunes",
+          "story": "The world’s largest gypsum dune field, glowing at sunset. Gypsum usually dissolves in rain and washes out to sea, but this basin has no outlet, so it stays. The white sand stays cool enough to walk on barefoot, even in summer."
+        }
+      ]
+    },
+    {
+      "park": "everglades",
+      "photos": [
+        {
+          "image": "images/parks/everglades.jpg",
+          "caption": "Lily pads and storm clouds",
+          "story": "The Everglades is the largest subtropical wilderness in the United States. It’s the only place in the world where alligators and crocodiles live side by side. The whole park is really a slow, shallow river of grass flowing south toward Florida Bay."
+        }
+      ]
+    },
+    {
+      "park": "biscayne",
+      "photos": [
+        {
+          "image": "images/parks/biscayne.jpg",
+          "caption": "Sunset over Biscayne Bay",
+          "story": "About 95% of Biscayne National Park is water. It protects part of the only living coral reef in the continental United States, along with mangrove shores and old shipwrecks. The best way to see it is by boat, by kayak or with a snorkel.",
+          "credit": "Photo: National Park Service (public domain)"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Public pages test</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 2rem; }
+    .pass { color: #0a7d32; } .fail { color: #c0162c; font-weight: 600; }
+    iframe { width: 1280px; height: 800px; border: 1px solid #ccc; margin-top: 1rem; }
+  </style>
+</head>
+<body>
+  <!-- Tests the real NPS, Home and Photography pages with the real data. Run it like _tests/admin.html. -->
+  <h1>Public pages test</h1>
+  <p id="summary">Running…</p>
+  <ol id="results"></ol>
+  <iframe id="frame" title="Page under test"></iframe>
+  <script>
+    const results = document.getElementById('results');
+    let failures = 0;
+    function check(name, ok, detail = '') {
+      const li = document.createElement('li');
+      li.className = ok ? 'pass' : 'fail';
+      li.textContent = (ok ? 'PASS ' : 'FAIL ') + name + (ok || detail === '' ? '' : ' — got: ' + JSON.stringify(detail));
+      results.append(li);
+      if (!ok) failures++;
+    }
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    async function until(fn, ms = 6000) { const end = Date.now() + ms; while (Date.now() < end) { try { if (fn()) return true; } catch {} await wait(40); } return false; }
+    const frame = document.getElementById('frame');
+    async function load(url, width = 1280) {
+      frame.style.width = width + 'px';
+      frame.src = url + (url.includes('?') ? '&' : '?') + 't=' + Date.now();
+      await new Promise(r => frame.onload = r);
+      return [frame.contentWindow, frame.contentDocument];
+    }
+
+    async function run() {
+      const nps = await (await fetch('../nps.json', { cache: 'no-store' })).json();
+      const photoCount = nps.albums.reduce((n, a) => n + a.photos.length, 0);
+      const multi = nps.albums.find(a => a.photos.length > 1);
+      try {
+        // ---- NPS ----
+        let [w, d] = await load('../nps.html');
+        const $$ = s => [...d.querySelectorAll(s)];
+        await until(() => $$('#gallery .photo').length);
+        check('64 pins on the map', $$('#pins .pin').length === 64, $$('#pins .pin').length);
+        check('visited pins match nps.json', $$('#pins .pin.yes').length === nps.visited.length, $$('#pins .pin.yes').length);
+        check('progress numbers', d.getElementById('done').textContent === String(nps.visited.length) && d.getElementById('total').textContent === '64');
+        await until(() => /states/.test(d.getElementById('stats').textContent) && !/^0/.test(d.querySelector('#stats strong').textContent), 4000);
+        check('stats', $$('#stats strong').length === 4, d.getElementById('stats').textContent);
+        check('one card per park album', $$('#gallery .photo').length === nps.albums.length, $$('#gallery .photo').length);
+        check('label counts parks and photos', d.getElementById('showing').textContent.includes(String(photoCount)), d.getElementById('showing').textContent);
+        const card = $$('#gallery .photo').find(f => f.dataset.park === multi.park);
+        check('album card shows how many photos', card?.querySelector('.count')?.textContent.includes(String(multi.photos.length)), card?.querySelector('.count')?.textContent);
+        const me = d.querySelector('#me img');
+        me.scrollIntoView();
+        check('my photo is on the page and loads', !!me && await until(() => me.complete && me.naturalWidth > 0, 8000), me?.currentSrc);
+        d.defaultView.scrollTo(0, 0);
+        check('all gallery images load', await until(() => $$('#gallery img').every(i => i.complete && i.naturalWidth > 0), 15000) || $$('#gallery img').filter(i => !i.naturalWidth).map(i => i.src));
+
+        const dlg = d.getElementById('lightbox');
+        const cap = () => dlg.querySelector('.cap').textContent, count = () => dlg.querySelector('.count').textContent;
+        card.querySelector('button').click();
+        check('album opens on its main photo', dlg.open && cap() === multi.photos[0].caption && count() === `1 / ${multi.photos.length}`, [cap(), count()]);
+        check('story is shown', dlg.querySelector('.story').textContent === multi.photos[0].story);
+        dlg.querySelector('.next').click();
+        check('next photo', cap() === multi.photos[1].caption && count() === `2 / ${multi.photos.length}`, [cap(), count()]);
+        d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
+        check('left arrow key goes back', count() === `1 / ${multi.photos.length}`, count());
+        d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
+        check('wraps around to the last photo', count() === `${multi.photos.length} / ${multi.photos.length}`, count());
+        const img = dlg.querySelector('img');
+        const swipe = (x0, x1) => {
+          img.dispatchEvent(new w.PointerEvent('pointerdown', { clientX: x0, clientY: 300, pointerType: 'touch', bubbles: true, isPrimary: true }));
+          img.dispatchEvent(new w.PointerEvent('pointerup', { clientX: x1, clientY: 310, pointerType: 'touch', bubbles: true, isPrimary: true }));
+        };
+        swipe(500, 300);
+        check('swipe left shows the next photo', count() === `1 / ${multi.photos.length}`, count());
+        swipe(300, 320);
+        check('a small drag is not a swipe', count() === `1 / ${multi.photos.length}`, count());
+        dlg.close();
+        const single = $$('#gallery .photo').find(f => nps.albums.find(a => a.park === f.dataset.park).photos.length === 1);
+        single.querySelector('button').click();
+        check('single photo hides the arrows and counter', dlg.querySelector('.next').hidden && dlg.querySelector('.prev').hidden && count() === '');
+        d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+        check('arrow keys do nothing with one photo', cap() === nps.albums.find(a => a.park === single.dataset.park).photos[0].caption);
+        dlg.close();
+
+        check('park list has a button for each album', $$('#list button').length === nps.albums.length, $$('#list button').length);
+        $$('#list button')[0].click();
+        check('a park in the list opens its album', dlg.open && !!cap());
+        dlg.close();
+        const pin = d.querySelector(`#pins .pin.yes[aria-label^="${d.querySelector('#list button b').textContent}"]`) || d.querySelector('#pins .pin.yes');
+        pin.dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
+        const tipBtn = d.querySelector('#tip button');
+        check('map pin shows a card', !d.getElementById('tip').hidden);
+        if (tipBtn) { tipBtn.click(); check('card button opens the album', dlg.open); dlg.close(); }
+        check('no console errors on NPS', !w.__errors?.length, w.__errors);
+
+        for (const width of [320, 375, 414, 812]) {
+          [w, d] = await load('../nps.html', width);
+          await until(() => d.querySelectorAll('#gallery .photo').length);
+          check(`NPS fits ${width}px`, d.documentElement.scrollWidth <= width, d.documentElement.scrollWidth);
+        }
+
+        // ---- Home ----
+        [w, d] = await load('../index.html');
+        await until(() => d.querySelectorAll('#strip figure').length === 6);
+        check('home strip shows 6 parks', d.querySelectorAll('#strip figure').length === 6);
+        check('home count', d.getElementById('np-count').textContent === `${nps.visited.length} of 64 parks →`, d.getElementById('np-count').textContent);
+        check('home strip uses main photos', d.querySelector('#strip img').getAttribute('src') === nps.albums[0].photos[0].image);
+        for (const width of [320, 375]) {
+          [w, d] = await load('../index.html', width);
+          check(`Home fits ${width}px`, d.documentElement.scrollWidth <= width, d.documentElement.scrollWidth);
+        }
+
+        // ---- Photography ----
+        const posts = await (await fetch('../posts.json', { cache: 'no-store' })).json();
+        [w, d] = await load('../photography.html');
+        await until(() => d.querySelectorAll('#gallery .photo').length === posts.length && posts.length);
+        check('photography shows the posts', d.querySelectorAll('#gallery .photo').length === posts.length && posts.length > 0, posts.length);
+        d.querySelector('#gallery .photo button').click();
+        check('photography lightbox opens', d.getElementById('lightbox').open && d.querySelector('#lightbox .cap').textContent === posts[0].caption);
+        for (const page of ['../work.html', '../about.html']) {
+          [w, d] = await load(page, 375);
+          check(`${page.slice(3)} fits 375px`, d.documentElement.scrollWidth <= 375, d.documentElement.scrollWidth);
+        }
+      } catch (e) {
+        check('test ran without crashing', false, e.message + ' ' + (e.stack || '').split('\n')[1]);
+      }
+      const s = document.getElementById('summary');
+      s.textContent = failures ? `${failures} check(s) failed` : `All ${results.children.length} checks passed`;
+      s.className = failures ? 'fail' : 'pass';
+    }
+    run();
+  </script>
+</body>
+</html>

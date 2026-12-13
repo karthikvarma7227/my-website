@@ -41,17 +41,57 @@ function photoCard(post, onOpen) {
   return fig;
 }
 
+// The photo viewer. open(list, start) shows list[start]; with more than one photo you can move through them with
+// the arrow buttons, the keyboard's arrow keys or a swipe. open(post) still works for a single photo.
 function setupLightbox() {
   const dlg = document.getElementById('lightbox');
   const img = dlg.querySelector('img');
-  dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
-  dlg.querySelector('.close').addEventListener('click', () => dlg.close());
-  return post => {
+  const make = (cls, label, text) => {
+    const b = Object.assign(document.createElement('button'), { type: 'button', className: 'nav ' + cls, textContent: text });
+    b.setAttribute('aria-label', label); // the ariaLabel property is missing in older Firefox
+    return b;
+  };
+  const prev = make('prev', 'Previous photo', '‹'), next = make('next', 'Next photo', '›');
+  const count = Object.assign(document.createElement('p'), { className: 'count' });
+  count.setAttribute('aria-live', 'polite');
+  dlg.append(prev, next, count);
+  let list = [], at = 0;
+
+  function show(i) {
+    at = (i + list.length) % list.length;
+    const post = list[at];
     img.src = post.image;
     img.alt = post.caption || 'Photo';
     dlg.querySelector('.cap').textContent = post.caption || '';
     dlg.querySelector('.meta').textContent = metaText(post);
     for (const k of ['story', 'credit']) { const p = dlg.querySelector('.' + k); if (p) p.textContent = post[k] || ''; }
-    dlg.showModal();
+    const many = list.length > 1;
+    prev.hidden = next.hidden = !many;
+    count.textContent = many ? `${at + 1} / ${list.length}` : '';
+    if (many) for (const n of [at + 1, at - 1]) new Image().src = list[(n + list.length) % list.length].image; // ready before you tap
+  }
+
+  prev.addEventListener('click', () => show(at - 1));
+  next.addEventListener('click', () => show(at + 1));
+  document.addEventListener('keydown', e => {
+    if (!dlg.open || list.length < 2) return;
+    if (e.key === 'ArrowLeft') show(at - 1);
+    if (e.key === 'ArrowRight') show(at + 1);
+  });
+  let startX = null, startY = 0;
+  img.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') { startX = e.clientX; startY = e.clientY; } });
+  img.addEventListener('pointerup', e => {
+    if (startX === null || list.length < 2) return;
+    const dx = e.clientX - startX, dy = e.clientY - startY;
+    startX = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) show(at + (dx < 0 ? 1 : -1));
+  });
+  img.addEventListener('pointercancel', () => { startX = null; });
+  dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+  dlg.querySelector('.close').addEventListener('click', () => dlg.close());
+  return (posts, start = 0) => {
+    list = Array.isArray(posts) ? posts : [posts];
+    show(start);
+    if (!dlg.open) dlg.showModal();
   };
 }

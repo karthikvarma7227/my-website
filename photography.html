@@ -7,8 +7,8 @@
   <meta name="description" content="Photos by Karthik Varma, with where and when they were taken.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=7">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=8">
 </head>
 <body>
   <header class="page-hero">
@@ -38,15 +38,15 @@
     <div class="info"><p class="cap"></p><p class="meta"></p></div>
   </dialog>
 
-  <script src="js/site.js?v=7"></script>
-  <script src="js/photos.js?v=7"></script>
+  <script src="js/site.js?v=8"></script>
+  <script src="js/photos.js?v=8"></script>
   <script>
     const open = setupLightbox();
     const empty = document.getElementById('empty');
     loadPosts().then(posts => {
       if (!posts.length) { empty.hidden = false; return; }
       document.getElementById('count').textContent = posts.length + (posts.length === 1 ? ' photo' : ' photos');
-      document.getElementById('gallery').append(...posts.map(p => photoCard(p, open)));
+      document.getElementById('gallery').append(...posts.map((p, i) => photoCard(p, () => open(posts, i))));
     }).catch(() => {
       empty.textContent = "Couldn't load the photos right now. Please refresh in a moment.";
       empty.hidden = false;

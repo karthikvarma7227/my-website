@@ -1,24 +1,40 @@
 // Admin for the site. Karthik signs in with a username and password; the login server (_worker/worker.js)
 // checks them, holds the GitHub key, and saves changes to the repo. GitHub Pages then publishes them.
 const OWNER = 'karthikvarma7227', REPO = 'my-website', BRANCH = 'main';
-const WORKER = location.hostname === '127.0.0.1' ? 'http://127.0.0.1:8787' : 'https://kv-admin.karthikvarma7227.workers.dev';
+const LOCAL = location.hostname === '127.0.0.1';
+const WORKER = LOCAL ? 'http://127.0.0.1:8787' : 'https://kv-admin.karthikvarma7227.workers.dev';
 const API = WORKER + '/gh';
-const RAW = `https://raw.githubusercontent.com/${OWNER}/${REPO}/${BRANCH}/`;
-const PAGE_PHOTOS = { home: 'images/home.jpg', work: 'images/work.jpg', about: 'images/about.jpg' };
+// Freshly saved files show up on raw.githubusercontent.com right away; the site itself takes a minute
+const IMG = LOCAL ? '' : `https://raw.githubusercontent.com/${OWNER}/${REPO}/${BRANCH}/`;
+const PAGE_PHOTOS = [
+  { page: 'home', path: 'images/home.jpg', name: 'Home', tip: 'Full screen behind your name. A bigger photo looks sharper.' },
+  { page: 'work', path: 'images/work.jpg', name: 'Work', tip: 'Beside the title. Portrait (taller than wide) works best.' },
+  { page: 'about', path: 'images/about.jpg', name: 'About', tip: 'Beside the title. Portrait (taller than wide) works best.' }
+];
+const { fullName } = NPSModel;
 let session = localStorage.getItem('admin_session');
 const sessionValid = s => !!s && Number(s.split('.')[0]) > Date.now() / 1000; // "<expiry>.<signature>"
 
+// ---- talking to GitHub through the login server ----
 async function gh(path, opts = {}) {
-  const res = await fetch(API + path, {
-    ...opts,
-    cache: 'no-store',
-    headers: { Authorization: `Bearer ${session}`, ...(opts.body ? { 'Content-Type': 'application/json' } : {}) }
-  });
+  let res;
+  try {
+    res = await fetch(API + path, {
+      ...opts,
+      cache: 'no-store',
+      headers: { Authorization: `Bearer ${session}`, ...(opts.body ? { 'Content-Type': 'application/json' } : {}) }
+    });
+  } catch {
+    throw new Error("Couldn't reach the server. Check your connection and try again.");
+  }
   if (!res.ok) {
     const msg = (await res.json().catch(() => ({}))).message || res.statusText;
     if (res.status === 401) signOut(msg);
-    if (res.status === 403) throw new Error(`The site's GitHub key can't save changes. On GitHub, set its Contents permission to “Read and write”. (GitHub said: ${msg})`);
-    throw new Error(`${msg} (${res.status})`);
+    const err = new Error(res.status === 403
+      ? `The site's GitHub key can't save changes. On GitHub, set its Contents permission to “Read and write”. (GitHub said: ${msg})`
+      : `${msg} (${res.status})`);
+    err.status = res.status;
+    throw err;
   }
   return res.status === 204 ? null : res.json();
 }
@@ -31,138 +47,399 @@ function bytesToB64(bytes) {
 const textToB64 = s => bytesToB64(new TextEncoder().encode(s));
 const b64ToText = b => new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\s/g, '')), c => c.charCodeAt(0)));
 
-async function readPosts() {
-  const f = await gh(`/contents/posts.json?ref=${BRANCH}`);
-  return { posts: JSON.parse(b64ToText(f.content)), sha: f.sha };
+async function readJson(path) {
+  const f = await gh(`/contents/${path}?ref=${BRANCH}`);
+  return { data: JSON.parse(b64ToText(f.content)), sha: f.sha };
 }
 
-function writePosts(posts, sha, message) {
-  return gh('/contents/posts.json', {
-    method: 'PUT',
-    body: JSON.stringify({ message, content: textToB64(JSON.stringify(posts, null, 2) + '\n'), sha, branch: BRANCH })
+// One change at a time, so two saves never race each other
+let queue = Promise.resolve();
+const serial = fn => { const p = queue.then(fn); queue = p.catch(() => {}); return p; };
+
+// Read the newest copy, apply the change, write it back. If something else saved in between (GitHub says 409),
+// start over from the newer copy, so neither change is lost.
+function commitJson(path, change, message, check = () => {}) {
+  return serial(async () => {
+    for (let attempt = 1; ; attempt++) {
+      const { data, sha } = await readJson(path);
+      const next = change(data);
+      check(next);
+      try {
+        await gh(`/contents/${path}`, { method: 'PUT', body: JSON.stringify({ message, content: textToB64(JSON.stringify(next, null, 2) + '\n'), sha, branch: BRANCH }) });
+        return { before: data, after: next };
+      } catch (e) {
+        if (e.status !== 409 || attempt >= 4) throw e;
+      }
+    }
   });
 }
 
+function commitNps(change, message) {
+  return commitJson('nps.json', change, message, next => {
+    const problems = NPSModel.validate(next, PARKS);
+    if (problems.length) throw new Error("Can't save: " + problems[0]);
+  }).then(r => { state.nps = r.after; renderParks(); return r; });
+}
+
+// New files only. A 409 here means another save moved the branch at the same moment: try again.
+async function putFile(path, content, message, sha) {
+  for (let attempt = 1; ; attempt++) {
+    try { return await gh(`/contents/${path}`, { method: 'PUT', body: JSON.stringify({ message, content, branch: BRANCH, ...(sha && { sha }) }) }); }
+    catch (e) { if (e.status !== 409 || attempt >= 3) throw e; await new Promise(r => setTimeout(r, 400 * attempt)); }
+  }
+}
+
+async function deleteFile(path) {
+  const f = await gh(`/contents/${path}?ref=${BRANCH}`).catch(() => null);
+  if (f) await gh(`/contents/${path}`, { method: 'DELETE', body: JSON.stringify({ message: `Delete ${path}`, sha: f.sha, branch: BRANCH }) });
+}
+
 // Re-drawing through a canvas shrinks big camera files and strips EXIF data, including GPS coordinates.
-async function toJpegB64(file, max = 2000) {
+async function toJpeg(file, max = 2000) {
   let bmp;
   try { bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); }
-  catch { throw new Error("Couldn't read this image. Try a JPEG or PNG (HEIC works in Safari)."); }
+  catch { throw new Error(`Couldn't read ${file.name || 'this file'}. Try a JPEG or PNG (iPhone HEIC photos work in Safari).`); }
   const scale = Math.min(1, max / Math.max(bmp.width, bmp.height));
   const c = document.createElement('canvas');
   c.width = Math.round(bmp.width * scale);
   c.height = Math.round(bmp.height * scale);
   c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  bmp.close?.();
   const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .85));
-  return bytesToB64(new Uint8Array(await blob.arrayBuffer()));
+  if (!blob) throw new Error(`Couldn't process ${file.name || 'this photo'}. Try a smaller photo.`);
+  return { b64: bytesToB64(new Uint8Array(await blob.arrayBuffer())), url: URL.createObjectURL(blob) };
+}
+
+// ---- small page helpers ----
+const $ = id => document.getElementById(id);
+const make = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+function setStatus(msg, isError = false, el = $('status')) { el.textContent = msg; el.classList.toggle('error', isError); }
+let busyCount = 0;
+function busy(on) { busyCount += on ? 1 : -1; document.body.classList.toggle('busy', busyCount > 0); }
+function toast(msg, isError = false) {
+  const t = make('div', { className: 'toast' + (isError ? ' error' : ''), textContent: msg });
+  t.setAttribute('role', isError ? 'alert' : 'status');
+  $('toasts').append(t);
+  setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 400); }, isError ? 8000 : 4500);
+}
+function thumb(src, alt = '') {
+  const img = make('img', { src, alt, loading: 'lazy', decoding: 'async' });
+  img.addEventListener('error', () => img.classList.add('broken'), { once: true });
+  return img;
+}
+
+// ---- National parks ----
+const state = { nps: null, filter: 'all' };
+
+function renderParks() {
+  const v = NPSModel.view(state.nps, PARKS);
+  const albumOf = new Map(v.albums.map(a => [a.park.id, a]));
+  $('pk-done').textContent = v.done;
+  $('pk-total').textContent = v.total;
+  $('pk-fill').style.width = (v.done / v.total * 100) + '%';
+  $('pk-photos').textContent = `${plural(v.photos, 'photo')} across ${plural(v.albums.length, 'park')} · ${plural(v.states, 'state')}`;
+  $('pk-list').replaceChildren(...PARKS.map(p => {
+    const a = albumOf.get(p.id), yes = v.visited.has(p.id);
+    const sw = make('input', { type: 'checkbox', className: 'visit', checked: yes });
+    sw.setAttribute('role', 'switch');
+    sw.setAttribute('aria-label', `Visited ${fullName(p)}`);
+    sw.addEventListener('change', () => toggleVisited(p, sw));
+    const open = make('button', { type: 'button', className: 'open' },
+      make('span', { className: 'thumb' }, a ? thumb(IMG + a.photos[0].image) : make('span', { textContent: p.name[0] })),
+      make('span', { className: 'txt' }, make('b', { textContent: p.name }), make('small', {}, p.state + ' · ', make('span', { className: 'n', textContent: a ? plural(a.photos.length, 'photo') : 'No photos' }))));
+    open.setAttribute('aria-label', `Edit photos for ${fullName(p)}`);
+    open.addEventListener('click', () => openEditor(p));
+    const li = make('li', { className: 'pk' + (yes ? ' yes' : '') + (a ? ' has' : '') }, open, make('label', { className: 'switch', title: 'Visited' }, sw, make('span')));
+    li.dataset.park = p.id;
+    li.dataset.find = `${p.name} ${fullName(p)} ${p.state}`.toLowerCase();
+    return li;
+  }));
+  applyFilter();
+}
+
+function applyFilter() {
+  const q = $('pk-search').value.trim().toLowerCase(), f = state.filter;
+  let shown = 0;
+  for (const li of $('pk-list').children) {
+    const ok = (!q || li.dataset.find.includes(q)) &&
+      (f === 'all' || (f === 'yes' && li.classList.contains('yes')) || (f === 'no' && !li.classList.contains('yes')) || (f === 'photos' && li.classList.contains('has')));
+    li.hidden = !ok;
+    shown += ok;
+  }
+  $('pk-empty').hidden = shown > 0;
+}
+
+async function toggleVisited(p, sw) {
+  const on = sw.checked;
+  sw.disabled = true;
+  busy(true);
+  try {
+    await commitNps(d => NPSModel.setVisited(d, p.id, on), `${on ? 'Visited' : 'Not visited'}: ${fullName(p)}`);
+    toast(`${fullName(p)} marked ${on ? 'visited' : 'not visited'}.`);
+  } catch (e) {
+    sw.checked = !on;
+    if (session) toast(e.message, true);
+  } finally {
+    sw.disabled = false;
+    busy(false);
+  }
+}
+
+// ---- one park's photo editor ----
+const ed = { park: null, items: [], start: '', saving: false };
+const snapshot = items => JSON.stringify(items.map(it => [it.image || it.key, it.caption, it.story, it.credit]));
+const dirty = () => !!ed.park && snapshot(ed.items) !== ed.start;
+
+function openEditor(p) {
+  if ($('editor').open && !closeEditor()) return;
+  const album = (state.nps.albums || []).find(a => a.park === p.id);
+  ed.park = p;
+  ed.items = (album ? album.photos : []).map(ph => ({ image: ph.image, caption: ph.caption || '', story: ph.story || '', credit: ph.credit || '' }));
+  ed.start = snapshot(ed.items);
+  $('ed-title').textContent = fullName(p);
+  $('ed-sub').textContent = `${p.state} · ${state.nps.visited.includes(p.id) ? '✓ Visited' : 'Not visited yet'}`;
+  setStatus('', false, $('ed-status'));
+  renderEditor();
+  $('editor').showModal();
+  $('editor').querySelector('.ed-body').scrollTop = 0;
+}
+
+function closeEditor(force = false) {
+  if (ed.saving && !force) return false;
+  if (!force && dirty() && !confirm('Discard your changes to this park?')) return false;
+  for (const it of ed.items) if (it.url) URL.revokeObjectURL(it.url);
+  ed.park = null; ed.items = []; ed.start = '';
+  if ($('editor').open) $('editor').close();
+  return true;
+}
+
+function renderEditor() {
+  const n = ed.items.length;
+  $('ed-list').replaceChildren(...ed.items.map((it, i) => {
+    const field = (label, el) => make('label', { className: 'field' }, label, el);
+    const cap = make('input', { className: 'cap', value: it.caption, maxLength: NPSModel.MAX.caption, required: true, placeholder: 'A short title, e.g. "Sunrise at the rim"' });
+    const story = make('textarea', { className: 'story', value: it.story, maxLength: NPSModel.MAX.story, rows: 3, placeholder: 'A few sentences people read when they open the photo' });
+    const credit = make('input', { className: 'credit', value: it.credit, maxLength: NPSModel.MAX.credit, placeholder: 'Only if someone else took it' });
+    cap.addEventListener('input', () => { it.caption = cap.value; if (cap.value.trim()) li.classList.remove('bad'); });
+    story.addEventListener('input', () => { it.story = story.value; });
+    credit.addEventListener('input', () => { it.credit = credit.value; });
+    const btn = (cls, text, label, fn, off) => {
+      const b = make('button', { type: 'button', className: cls, textContent: text, disabled: !!off });
+      b.setAttribute('aria-label', label);
+      b.addEventListener('click', fn);
+      return b;
+    };
+    const move = to => { ed.items.splice(to, 0, ed.items.splice(i, 1)[0]); renderEditor(); };
+    const li = make('li', { className: 'ph' + (i === 0 ? ' main' : '') + (it.b64 ? ' new' : '') },
+      make('div', { className: 'ph-img' }, thumb(it.url || IMG + it.image, it.caption), make('span', { className: 'badge', textContent: i === 0 ? 'Main' : it.b64 ? 'New' : String(i + 1) })),
+      make('div', { className: 'ph-fields' }, field('Caption', cap), field('Story', story), field('Credit', credit)),
+      make('div', { className: 'ph-actions' },
+        btn('main', '★ Make main', 'Make this the main photo', () => move(0), i === 0),
+        btn('up', '↑', 'Move up', () => move(i - 1), i === 0),
+        btn('down', '↓', 'Move down', () => move(i + 1), i === n - 1),
+        btn('del', 'Delete', 'Delete this photo', () => { if (it.url) URL.revokeObjectURL(it.url); ed.items.splice(i, 1); renderEditor(); })));
+    return li;
+  }));
+  if (!n) $('ed-list').append(make('li', { className: 'none', textContent: 'No photos yet. Add some below.' }));
+}
+
+async function addFiles(files) {
+  const list = [...files].filter(Boolean);
+  if (!list.length) return;
+  busy(true);
+  let added = 0;
+  try {
+    for (const file of list) {
+      setStatus(`Preparing ${list.length > 1 ? `photo ${added + 1} of ${list.length}` : 'photo'}…`, false, $('ed-status'));
+      const { b64, url } = await toJpeg(file);
+      if (!ed.park) { URL.revokeObjectURL(url); return; } // editor closed meanwhile
+      ed.items.push({ key: 'new-' + Math.random().toString(36).slice(2), b64, url, caption: '', story: '', credit: '' });
+      added++;
+      renderEditor();
+    }
+    setStatus(`${plural(added, 'photo')} added. Give each a caption, then Save.`, false, $('ed-status'));
+    $('ed-list').querySelector('li.new input.cap')?.focus();
+  } catch (e) {
+    setStatus(e.message, true, $('ed-status'));
+  } finally {
+    busy(false);
+  }
+}
+
+async function saveEditor() {
+  if (ed.saving || !ed.park) return;
+  const rows = [...$('ed-list').querySelectorAll('li.ph')];
+  const missing = ed.items.map((it, i) => !it.caption.trim() && rows[i]).filter(Boolean);
+  rows.forEach(r => r.classList.remove('bad'));
+  if (missing.length) {
+    missing.forEach(r => r.classList.add('bad'));
+    missing[0].querySelector('input.cap').focus();
+    return setStatus(missing.length > 1 ? `Add a caption to ${missing.length} photos.` : 'Add a caption to the highlighted photo.', true, $('ed-status'));
+  }
+  if (!dirty()) return closeEditor(true);
+  const kept = new Set(ed.items.map(it => it.image));
+  const removed = JSON.parse(ed.start).filter(([img]) => !kept.has(img)).length;
+  if (removed && !confirm(`Delete ${plural(removed, 'photo')} from the site? This can't be undone.`)) return;
+
+  const park = ed.park, items = ed.items, fresh = items.filter(it => it.b64 && !it.uploaded);
+  const progress = $('ed-progress');
+  ed.saving = true;
+  busy(true);
+  $('editor').classList.add('saving');
+  progress.hidden = !fresh.length;
+  try {
+    const taken = new Set(state.nps.albums.flatMap(a => a.photos.map(p => p.image)));
+    items.forEach(it => it.uploaded && taken.add(it.uploaded));
+    const stamp = Date.now().toString(36);
+    for (const [i, it] of fresh.entries()) {
+      setStatus(`Uploading photo ${i + 1} of ${fresh.length}…`, false, $('ed-status'));
+      progress.firstElementChild.style.width = (i / fresh.length * 100) + '%';
+      const path = NPSModel.newImagePath(park.id, taken, stamp);
+      taken.add(path);
+      await serial(() => putFile(path, it.b64, `Add photo for ${fullName(park)}`));
+      it.uploaded = path; // a retry after a later failure won't upload it again
+    }
+    progress.firstElementChild.style.width = '100%';
+    setStatus('Publishing…', false, $('ed-status'));
+    const photos = items.map(it => ({ image: it.image || it.uploaded, caption: it.caption, story: it.story, credit: it.credit }));
+    const { before, after } = await commitNps(d => NPSModel.saveAlbum(d, park.id, photos), `Update ${fullName(park)} photos`);
+    ed.saving = false;
+    closeEditor(true);
+    toast(`Saved ${fullName(park)}. The site updates in about a minute.`);
+    for (const img of NPSModel.droppedImages(before, after)) await serial(() => deleteFile(img)).catch(() => {}); // a leftover file is harmless
+  } catch (e) {
+    if (ed.park) setStatus(e.message, true, $('ed-status'));
+  } finally {
+    ed.saving = false;
+    progress.hidden = true;
+    $('editor').classList.remove('saving');
+    busy(false);
+  }
+}
+
+// ---- Photography posts ----
+async function renderPosts() {
+  const { data: posts } = await readJson('posts.json');
+  $('post-count').textContent = posts.length ? `(${posts.length})` : '';
+  $('post-list').replaceChildren(...posts.map(p => {
+    const del = make('button', { type: 'button', className: 'btn danger small del', textContent: 'Delete' });
+    del.addEventListener('click', async () => {
+      if (!confirm(`Delete "${p.caption || 'this photo'}" from the site? This can't be undone.`)) return;
+      del.disabled = true;
+      busy(true);
+      try {
+        await commitJson('posts.json', list => list.filter(x => x.id !== p.id), `Remove post ${p.id}`);
+        await serial(() => deleteFile(p.image)).catch(() => {});
+        toast('Deleted. The site updates in about a minute.');
+        await renderPosts();
+      } catch (e) { toast(e.message, true); del.disabled = false; }
+      finally { busy(false); }
+    });
+    return make('li', { className: 'panel post' }, thumb(IMG + p.image, p.caption),
+      make('div', {}, make('p', { className: 'cap', textContent: p.caption || '(no caption)' }), make('p', { className: 'muted', textContent: [p.location, p.date].filter(Boolean).join(' · ') })), del);
+  }));
+  if (!posts.length) $('post-list').append(make('li', { className: 'none', textContent: 'No posts yet.' }));
 }
 
 async function addPost({ file, caption, location, date }) {
   const id = Date.now().toString(36);
-  const image = `images/photos/${date}-${id}.jpg`;
+  const image = `images/photos/${date || 'photo'}-${id}.jpg`;
   setStatus('Resizing photo…');
-  const content = await toJpegB64(file);
+  const { b64, url } = await toJpeg(file);
+  URL.revokeObjectURL(url);
   setStatus('Uploading photo…');
-  await gh(`/contents/${image}`, { method: 'PUT', body: JSON.stringify({ message: `Add photo ${image}`, content, branch: BRANCH }) });
+  await serial(() => putFile(image, b64, `Add photo ${image}`));
   setStatus('Publishing post…');
-  const { posts, sha } = await readPosts();
-  posts.unshift({ id, image, caption, location, date });
-  await writePosts(posts, sha, `Post photo: ${caption || image}`);
+  await commitJson('posts.json', posts => [{ id, image, caption, location, date }, ...posts], `Post photo: ${caption.slice(0, 60)}`);
 }
 
-async function setPagePhoto(page, file) {
-  const path = PAGE_PHOTOS[page];
-  const content = await toJpegB64(file); // full size (2000px): Home shows it full screen
-  const existing = await gh(`/contents/${path}?ref=${BRANCH}`).catch(() => null); // none yet on first upload
-  await gh(`/contents/${path}`, {
-    method: 'PUT',
-    body: JSON.stringify({ message: `Update ${page} page photo`, content, branch: BRANCH, ...(existing && { sha: existing.sha }) })
-  });
-}
-
-async function deletePost(id) {
-  const { posts, sha } = await readPosts();
-  const post = posts.find(p => p.id === id);
-  if (!post) return;
-  await writePosts(posts.filter(p => p.id !== id), sha, `Remove post ${id}`);
-  const file = await gh(`/contents/${post.image}?ref=${BRANCH}`).catch(() => null);
-  if (file) await gh(`/contents/${post.image}`, { method: 'DELETE', body: JSON.stringify({ message: `Delete ${post.image}`, sha: file.sha, branch: BRANCH }) });
-}
-
-// ---- page wiring ----
-const $ = id => document.getElementById(id);
-function setStatus(msg, isError = false, el = $('status')) { el.textContent = msg; el.classList.toggle('error', isError); }
-
-function showPagePhoto() {
-  const img = $('page-photo-current');
-  img.hidden = false;
-  img.src = RAW + PAGE_PHOTOS[$('photo-page').value] + '?t=' + Date.now();
-}
-
-async function renderList() {
-  const list = $('post-list');
-  const { posts } = await readPosts();
-  $('post-count').textContent = posts.length ? `(${posts.length})` : '';
-  list.replaceChildren(...posts.map(p => {
-    const li = document.createElement('li');
-    li.className = 'card';
-    const img = document.createElement('img');
-    img.src = RAW + p.image;
-    img.alt = '';
-    const text = document.createElement('div');
-    const cap = document.createElement('p');
-    cap.textContent = p.caption || '(no caption)';
-    const meta = document.createElement('p');
-    meta.className = 'meta';
-    meta.textContent = [p.location, p.date].filter(Boolean).join(' · ');
-    text.append(cap, meta);
-    const del = document.createElement('button');
-    del.className = 'btn danger';
-    del.type = 'button';
-    del.textContent = 'Delete';
-    del.addEventListener('click', async () => {
-      if (!confirm(`Delete "${p.caption || 'this photo'}" from the site?`)) return;
-      del.disabled = true;
-      try { await deletePost(p.id); setStatus('Deleted. The site updates in about a minute.'); await renderList(); }
-      catch (e) { setStatus(e.message, true); del.disabled = false; }
+// ---- Page photos ----
+function renderPages() {
+  $('pages').replaceChildren(...PAGE_PHOTOS.map(({ page, path, name, tip }) => {
+    const current = () => IMG + path + '?t=' + Date.now();
+    const img = thumb(current(), `Current ${name} photo`);
+    const input = make('input', { type: 'file', accept: 'image/*' });
+    const use = make('button', { type: 'button', className: 'btn primary use', textContent: 'Use this photo', hidden: true });
+    const undo = make('button', { type: 'button', className: 'btn ghost', textContent: 'Cancel', hidden: true });
+    const st = make('p', { className: 'status st' });
+    st.setAttribute('aria-live', 'polite');
+    let preview = null;
+    const reset = () => { if (preview) URL.revokeObjectURL(preview); preview = null; input.value = ''; use.hidden = undo.hidden = true; };
+    input.addEventListener('change', () => {
+      if (!input.files[0]) return;
+      if (preview) URL.revokeObjectURL(preview);
+      img.src = preview = URL.createObjectURL(input.files[0]);
+      img.classList.remove('broken');
+      use.hidden = undo.hidden = false;
+      setStatus('Preview only. Nothing changes on the site until you tap “Use this photo”.', false, st);
     });
-    li.append(img, text, del);
-    return li;
+    undo.addEventListener('click', () => { reset(); img.src = current(); setStatus('', false, st); });
+    use.addEventListener('click', async () => {
+      use.disabled = true;
+      busy(true);
+      try {
+        setStatus('Uploading…', false, st);
+        const { b64, url } = await toJpeg(input.files[0]); // full size (2000px): Home shows it full screen
+        const existing = await gh(`/contents/${path}?ref=${BRANCH}`).catch(() => null); // none yet on first upload
+        await serial(() => putFile(path, b64, `Update ${page} page photo`, existing?.sha));
+        reset();
+        img.src = url; // the new photo, until the site catches up
+        setStatus('Photo updated. The site shows it within about 10 minutes.', false, st);
+      } catch (e) {
+        setStatus(e.message, true, st);
+      } finally {
+        use.disabled = false;
+        busy(false);
+      }
+    });
+    const card = make('div', { className: 'panel pg' }, make('div', { className: 'pg-img' }, img), make('h3', { textContent: name }), make('p', { className: 'muted', textContent: tip }),
+      make('div', { className: 'actions' }, make('label', { className: 'btn' }, 'Choose photo', input), use, undo), st);
+    card.dataset.page = page;
+    return card;
   }));
-  if (!posts.length) list.innerHTML = '<li class="muted">No posts yet.</li>';
 }
 
-function showApp(signedIn) {
+// ---- tabs, sign in, sign out ----
+function selectTab(name) {
+  for (const t of $('tabs').querySelectorAll('[role=tab]')) {
+    const on = t.dataset.tab === name;
+    t.setAttribute('aria-selected', on);
+    t.tabIndex = on ? 0 : -1;
+    $('tab-' + t.dataset.tab).hidden = !on;
+  }
+}
+$('tabs').addEventListener('click', e => { const t = e.target.closest('[role=tab]'); if (t) selectTab(t.dataset.tab); });
+$('tabs').addEventListener('keydown', e => {
+  const tabs = [...$('tabs').querySelectorAll('[role=tab]')], i = tabs.indexOf(document.activeElement);
+  if (i < 0 || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+  const next = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+  selectTab(next.dataset.tab);
+  next.focus();
+});
+
+async function showApp(signedIn) {
   $('login').hidden = signedIn;
   $('app').hidden = !signedIn;
-  if (signedIn) { showPagePhoto(); renderList().catch(e => setStatus(e.message, true)); }
+  $('hello').textContent = signedIn ? 'Parks, photos and page images. Changes go live in about a minute.' : 'Sign in to manage the site.';
+  if (!signedIn) return;
+  renderPages();
+  renderPosts().catch(e => setStatus(e.message, true));
+  try {
+    state.nps = (await readJson('nps.json')).data;
+    renderParks();
+  } catch (e) {
+    if (session) toast("Couldn't load the parks: " + e.message, true);
+  }
 }
 
 function signOut(message = '') {
   localStorage.removeItem('admin_session');
   session = null;
+  closeEditor(true);
   $('login-status').textContent = message;
   showApp(false);
 }
-
-$('photo-page').addEventListener('change', showPagePhoto);
-
-$('page-photo-form').addEventListener('submit', async e => {
-  e.preventDefault();
-  const btn = $('page-photo-btn'), el = $('page-photo-status');
-  btn.disabled = true;
-  try {
-    setStatus('Uploading…', false, el);
-    await setPagePhoto($('photo-page').value, $('page-photo').files[0]);
-    $('page-photo').value = '';
-    setStatus('Photo updated. The site shows it within about 10 minutes.', false, el);
-    showPagePhoto();
-  } catch (err) {
-    setStatus(err.message, true, el);
-  } finally {
-    btn.disabled = false;
-  }
-});
 
 $('login-form').addEventListener('submit', async e => {
   e.preventDefault();
@@ -182,43 +459,74 @@ $('login-form').addEventListener('submit', async e => {
     loginStatus.textContent = '';
     showApp(true);
   } catch (err) {
-    loginStatus.textContent = err instanceof TypeError ? "Couldn't reach the login server. Try again in a moment." : err.message;
+    loginStatus.textContent = err.name === 'TypeError' ? "Couldn't reach the login server. Check your connection and try again." : err.message;
   }
 });
+$('logout').addEventListener('click', () => { if (closeEditor()) signOut(); });
 
-$('logout').addEventListener('click', () => signOut());
-
-$('photo').addEventListener('change', () => {
-  const f = $('photo').files[0];
-  const prev = $('preview');
-  prev.hidden = !f;
-  if (f) prev.src = URL.createObjectURL(f);
+$('pk-search').addEventListener('input', applyFilter);
+$('pk-filter').addEventListener('click', e => {
+  const b = e.target.closest('[data-f]');
+  if (!b) return;
+  state.filter = b.dataset.f;
+  for (const x of $('pk-filter').children) x.setAttribute('aria-pressed', x === b);
+  applyFilter();
 });
 
-$('date').value = new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD in local time
+$('ed-files').addEventListener('change', e => { addFiles(e.target.files); e.target.value = ''; });
+$('ed-save').addEventListener('click', saveEditor);
+$('ed-close').addEventListener('click', () => closeEditor());
+$('ed-cancel').addEventListener('click', () => closeEditor());
+$('editor').addEventListener('cancel', e => { e.preventDefault(); closeEditor(); }); // Escape key
+$('editor').addEventListener('click', e => { if (e.target === $('editor')) closeEditor(); }); // tap outside
+
+// Drag and drop onto any drop area fills its file input
+for (const drop of document.querySelectorAll('.drop')) {
+  const input = drop.querySelector('input[type=file]');
+  drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
+  drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+  drop.addEventListener('drop', e => {
+    e.preventDefault();
+    drop.classList.remove('over');
+    if (!e.dataTransfer.files.length) return;
+    input.files = e.dataTransfer.files;
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+}
+
+$('photo').addEventListener('change', () => {
+  const f = $('photo').files[0], prev = $('preview');
+  if (prev.src.startsWith('blob:')) URL.revokeObjectURL(prev.src);
+  prev.hidden = !f;
+  if (f) prev.src = URL.createObjectURL(f);
+  prev.closest('.drop').classList.toggle('filled', !!f);
+});
+const today = () => new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD in local time
+$('date').value = today();
 
 $('post-form').addEventListener('submit', async e => {
   e.preventDefault();
   const btn = $('post-btn');
   btn.disabled = true;
+  busy(true);
   try {
-    await addPost({
-      file: $('photo').files[0],
-      caption: $('caption').value.trim(),
-      location: $('location').value.trim(),
-      date: $('date').value
-    });
+    await addPost({ file: $('photo').files[0], caption: $('caption').value.trim(), location: $('location').value.trim(), date: $('date').value });
     e.target.reset();
-    $('date').value = new Date().toLocaleDateString('en-CA');
+    $('date').value = today();
     $('preview').hidden = true;
+    $('preview').closest('.drop').classList.remove('filled');
     setStatus('Posted! It will show on the site in about a minute.');
-    await renderList();
+    await renderPosts();
   } catch (err) {
     setStatus(err.message, true);
   } finally {
     btn.disabled = false;
+    busy(false);
   }
 });
+
+// Don't lose unsaved park edits or an upload in progress by closing the tab
+addEventListener('beforeunload', e => { if (dirty() || busyCount) { e.preventDefault(); e.returnValue = ''; } });
 
 if (!sessionValid(session)) localStorage.removeItem('admin_session');
 showApp(sessionValid(session));
