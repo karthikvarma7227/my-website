@@ -8,15 +8,15 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=5">
+  <link rel="stylesheet" href="css/style.css?v=6">
 </head>
 <body>
   <header class="hero">
     <!-- Replace from the admin page: Page photos → Home -->
     <img src="images/home.jpg" alt="Karthik on a ferry with the New York City skyline behind him" width="768" height="1024">
     <div class="bar">
-      <a href="/">Karthik Varma</a>
-      <nav aria-label="Main"><a href="/work">Work</a><a href="/photography">Photography</a><a href="/about">About</a></nav>
+      <a href="/" class="logo">Karthik<span> Varma</span></a>
+      <nav aria-label="Main"><a href="/work">Work</a><a href="/nps">NPS</a><a href="/photography">Photography</a><a href="/about">About</a></nav>
     </div>
     <div class="txt">
       <h1><span class="rise">Karthik</span><span class="rise d1">Varma Pusapati</span></h1>
@@ -34,12 +34,12 @@
     </section>
 
     <section>
-      <div class="head-row"><p class="label">Photography</p><a href="/photography">See all →</a></div>
-      <!-- Shows the latest posts once there are any; these three are the fallback -->
+      <div class="head-row"><p class="label">National parks</p><a href="/nps" id="np-count">See the map →</a></div>
+      <!-- Filled from js/nps-data.js; these three stay if it fails to load -->
       <div class="strip in" id="strip">
-        <figure><a href="/about"><div class="frame"><img src="images/about.jpg" alt="Karthik at Crater Lake National Park" style="object-position: 70% 50%"></div></a><figcaption><b>Crater Lake</b><span>Oregon</span></figcaption></figure>
-        <figure><a href="/photography"><div class="frame"><img src="images/work.jpg" alt="Karthik on an autumn mountain road"></div></a><figcaption><b>Fall drive</b><span>Autumn</span></figcaption></figure>
-        <figure><a href="/photography"><div class="frame"><img src="images/home.jpg" alt="Karthik on a ferry in New York Harbor" style="object-position: 50% 40%"></div></a><figcaption><b>The harbor</b><span>New York</span></figcaption></figure>
+        <figure><a href="/nps"><div class="frame"><img src="images/about.jpg" alt="Karthik at Crater Lake National Park" style="object-position: 70% 50%"></div></a><figcaption><b>Crater Lake</b><span>Oregon</span></figcaption></figure>
+        <figure><a href="/nps"><div class="frame"><img src="images/parks/rocky-mountain.jpg" alt="Dream Lake in Rocky Mountain National Park"></div></a><figcaption><b>Dream Lake</b><span>Rocky Mountain National Park</span></figcaption></figure>
+        <figure><a href="/nps"><div class="frame"><img src="images/parks/arches.jpg" alt="Delicate Arch with the moon above it"></div></a><figcaption><b>Delicate Arch</b><span>Arches National Park</span></figcaption></figure>
       </div>
     </section>
 
@@ -66,24 +66,26 @@
     <footer><span>© <span id="year"></span> Karthik Varma Pusapati</span><span>Dallas, TX</span></footer>
   </main>
 
-  <script src="js/site.js?v=5"></script>
-  <script src="js/photos.js?v=5"></script>
+  <script src="js/nps-data.js?v=6"></script>
   <script>
-    loadPosts().then(posts => {
-      if (!posts.length) return;
-      document.getElementById('strip').replaceChildren(...posts.slice(0, 6).map(p => {
+    if (typeof NPS === 'object') {
+      const done = NPS.parks.filter(p => p.visited).length;
+      document.getElementById('np-count').textContent = `${done} of ${NPS.parks.length} parks →`;
+      const name = id => NPS.parks.find(p => p.id === id).name;
+      document.getElementById('strip').replaceChildren(...NPS.photos.slice(0, 6).map(p => {
         const fig = document.createElement('figure');
-        const link = Object.assign(document.createElement('a'), { href: '/photography' });
+        const link = Object.assign(document.createElement('a'), { href: '/nps' });
         const frame = Object.assign(document.createElement('div'), { className: 'frame' });
-        frame.append(Object.assign(document.createElement('img'), { src: p.image, alt: p.caption || 'Photo', loading: 'lazy' }));
+        frame.append(Object.assign(document.createElement('img'), { src: p.image, alt: p.caption, loading: 'lazy' }));
         link.append(frame);
         const cap = document.createElement('figcaption');
-        cap.append(Object.assign(document.createElement('b'), { textContent: p.caption || '' }),
-                   Object.assign(document.createElement('span'), { textContent: p.location || '' }));
+        cap.append(Object.assign(document.createElement('b'), { textContent: p.caption }),
+                   Object.assign(document.createElement('span'), { textContent: name(p.park) + ' National Park' }));
         fig.append(link, cap);
         return fig;
       }));
-    }).catch(() => {}); // the fallback photos stay
+    }
   </script>
+  <script src="js/site.js?v=6"></script>
 </body>
 </html>

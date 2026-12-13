@@ -51,6 +51,7 @@ function setupLightbox() {
     img.alt = post.caption || 'Photo';
     dlg.querySelector('.cap').textContent = post.caption || '';
     dlg.querySelector('.meta').textContent = metaText(post);
+    for (const k of ['story', 'credit']) { const p = dlg.querySelector('.' + k); if (p) p.textContent = post[k] || ''; }
     dlg.showModal();
   };
 }

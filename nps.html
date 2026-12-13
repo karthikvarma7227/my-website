@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>National Parks · Karthik Varma Pusapati</title>
+  <meta name="description" content="Karthik Varma's U.S. national park adventures: a map of all 64 parks, the ones he's visited, and photos from each.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=6">
+</head>
+<body>
+  <header class="page-hero">
+    <div class="bar">
+      <a href="/" class="logo">Karthik<span> Varma</span></a>
+      <nav aria-label="Main"><a href="/work">Work</a><a href="/nps" aria-current="page">NPS</a><a href="/photography">Photography</a><a href="/about">About</a></nav>
+    </div>
+    <div class="wrap">
+      <h1 class="rise">National Parks</h1>
+      <p class="sub rise d1">Working my way through all 64 U.S. national parks. Here's where I've been so far.</p>
+      <div class="progress rise d2">
+        <p><b id="done"></b> of <span id="total"></span> parks</p>
+        <div class="track" role="progressbar" aria-label="National parks visited" aria-valuemin="0" id="track"><span id="fill"></span></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section>
+      <div class="head-row">
+        <p class="label">The map</p>
+        <p class="legend"><span class="key yes"></span>Visited <span class="key no"></span>Not yet</p>
+      </div>
+      <div class="map-scroll in">
+        <div class="map" id="map">
+          <svg viewBox="-14 -14 1003 638" role="group" aria-label="Map of all U.S. national parks">
+            <image href="images/us-map.svg" width="975" height="610"/>
+            <g id="pins"></g>
+          </svg>
+          <div class="tip" id="tip" hidden></div>
+        </div>
+      </div>
+      <p class="hint">Tap a dot to see the park. Swipe the map sideways on a phone.</p>
+    </section>
+
+    <section>
+      <div class="numbers in" id="stats"></div>
+    </section>
+
+    <section>
+      <p class="label">All 64 parks</p>
+      <ul class="park-list" id="list"></ul>
+    </section>
+
+    <section id="photos">
+      <div class="head-row"><p class="label" id="showing" aria-live="polite"></p><button class="link" id="all" type="button" hidden>Show all photos</button></div>
+      <div class="gallery" id="gallery"></div>
+    </section>
+
+    <footer><span>© <span id="year"></span> Karthik Varma Pusapati</span><span>Dallas, TX</span></footer>
+  </main>
+
+  <dialog class="lightbox" id="lightbox" aria-label="Photo">
+    <button class="close" type="button" aria-label="Close">×</button>
+    <img alt="">
+    <div class="info"><p class="cap"></p><p class="meta"></p><p class="story"></p><p class="credit"></p></div>
+  </dialog>
+
+  <script src="js/nps-data.js?v=6"></script>
+  <script src="js/photos.js?v=6"></script>
+  <script>
+    // Builds the progress bar, map pins, stats, park list and photos from NPS (js/nps-data.js).
+    // Runs before site.js so its count-up and staggered entrances pick these up.
+    const { parks, photos } = NPS;
+    const el = id => document.getElementById(id);
+    const make = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+    const byId = Object.fromEntries(parks.map(p => [p.id, p]));
+    const visited = parks.filter(p => p.visited);
+    const photosOf = id => photos.filter(ph => ph.park === id);
+    const fullName = p => p.name.startsWith('National Park') ? p.name : p.name + ' National Park';
+    const posts = photos.map(ph => ({ ...ph, location: fullName(byId[ph.park]) + ', ' + byId[ph.park].state }));
+
+    // Progress
+    el('done').textContent = visited.length;
+    el('total').textContent = parks.length;
+    el('track').setAttribute('aria-valuemax', parks.length);
+    el('track').setAttribute('aria-valuenow', visited.length);
+    el('fill').style.setProperty('--p', visited.length / parks.length);
+
+    // Stats (site.js counts these up)
+    const stat = (n, label) => make('div', {}, make('strong', { textContent: n }), make('span', { textContent: label }));
+    el('stats').append(
+      stat(visited.length, 'parks visited'),
+      stat(parks.length - visited.length, 'still to go'),
+      stat(Math.round(visited.length / parks.length * 100) + '%', 'of the way there'),
+      stat(new Set(visited.map(p => p.state.split(/,| & /)[0])).size + ' states', 'and counting'));
+
+    // Photos, optionally for one park
+    const open = setupLightbox();
+    function show(parkId) {
+      const list = parkId ? posts.filter(p => p.park === parkId) : posts;
+      el('gallery').replaceChildren(...list.map(p => photoCard(p, open)));
+      el('showing').textContent = parkId ? `${fullName(byId[parkId])} · ${list.length} photo${list.length === 1 ? '' : 's'}` : `All photos · ${list.length}`;
+      el('all').hidden = !parkId;
+    }
+    el('all').addEventListener('click', () => show(null));
+    const showPark = id => { hideTip(); show(id); el('photos').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+    show(null);
+
+    // Park list: visited parks with photos are buttons that filter the photos
+    el('list').append(...parks.map(p => {
+      const n = photosOf(p.id).length;
+      const body = [make('span', { className: 'mark', textContent: p.visited ? '✓' : '' }), make('b', { textContent: p.name }), make('small', { textContent: p.state })];
+      const item = n ? make('button', { type: 'button', title: `See ${n} photo${n === 1 ? '' : 's'}` }, ...body) : make('span', {}, ...body);
+      if (n) item.addEventListener('click', () => showPark(p.id));
+      return make('li', { className: p.visited ? 'yes' : 'no' }, item);
+    }));
+
+    // Map pins and the tooltip card
+    const NS = 'http://www.w3.org/2000/svg';
+    const svgEl = (tag, attrs) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); return n; };
+    const map = el('map'), tip = el('tip');
+    let tipFor = null;
+    function showTip(p, pin) {
+      tipFor = p.id;
+      const n = photosOf(p.id).length;
+      tip.replaceChildren(
+        make('b', { textContent: fullName(p) }),
+        make('span', { textContent: p.state }),
+        make('em', { className: p.visited ? 'yes' : 'no', textContent: p.visited ? '✓ Visited' : 'Not yet' }));
+      if (n) {
+        const btn = make('button', { type: 'button', textContent: `See ${n} photo${n === 1 ? '' : 's'} →` });
+        btn.addEventListener('click', () => showPark(p.id));
+        tip.append(btn);
+      }
+      tip.hidden = false;
+      // keep the card inside the part of the map you can see (on phones the map scrolls sideways)
+      const m = map.getBoundingClientRect(), s = map.parentElement.getBoundingClientRect(), r = pin.getBoundingClientRect(), half = tip.offsetWidth / 2;
+      const lo = Math.max(0, s.left - m.left) + half + 4, hi = Math.min(m.width, s.right - m.left) - half - 4;
+      const x = Math.min(Math.max(r.left + r.width / 2 - m.left, lo), hi);
+      const above = r.top - m.top > tip.offsetHeight + 16;
+      tip.style.left = x + 'px';
+      tip.style.top = (above ? r.top - m.top - 8 : r.bottom - m.top + 8) + 'px';
+      tip.classList.toggle('below', !above);
+    }
+    function hideTip() { tip.hidden = true; tipFor = null; }
+
+    // Visited pins go last so they sit on top where dots overlap
+    [...parks].sort((a, b) => a.visited - b.visited).forEach((p, i) => {
+      const g = svgEl('g', { class: 'pin' + (p.visited ? ' yes' : ''), transform: `translate(${p.x} ${p.y})`, tabindex: 0, role: 'button',
+        'aria-label': `${fullName(p)}, ${p.state}: ${p.visited ? 'visited' : 'not visited yet'}` });
+      g.style.setProperty('--d', (i * 18) + 'ms');
+      g.append(svgEl('circle', { class: 'hit', r: 13 }), svgEl('circle', { class: 'dot', r: p.visited ? 7.5 : 5 }));
+      if (p.visited) g.append(svgEl('path', { class: 'check', d: 'M-3.2 0.2 L-1 2.4 L3.2 -2' }));
+      g.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') showTip(p, g); });
+      g.addEventListener('click', e => { e.stopPropagation(); tipFor === p.id && e.pointerType !== 'mouse' ? hideTip() : showTip(p, g); });
+      g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); showTip(p, g); } });
+      el('pins').append(g);
+    });
+    map.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') hideTip(); });
+    tip.addEventListener('click', e => e.stopPropagation());
+    document.addEventListener('click', hideTip);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') hideTip(); });
+  </script>
+  <script src="js/site.js?v=6"></script>
+</body>
+</html>
