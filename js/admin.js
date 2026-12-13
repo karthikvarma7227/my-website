@@ -1,7 +1,7 @@
 // Admin for the site. Karthik signs in with a username and password; the login server (_worker/worker.js)
 // checks them, holds the GitHub key, and saves changes to the repo. GitHub Pages then publishes them.
 const OWNER = 'karthikvarma7227', REPO = 'my-website', BRANCH = 'main';
-const WORKER = location.hostname === '127.0.0.1' ? 'http://127.0.0.1:8787' : 'https://kv-admin.WORKERS_SUBDOMAIN.workers.dev';
+const WORKER = location.hostname === '127.0.0.1' ? 'http://127.0.0.1:8787' : 'https://kv-admin.karthikvarma7227.workers.dev';
 const API = WORKER + '/gh';
 const RAW = `https://raw.githubusercontent.com/${OWNER}/${REPO}/${BRANCH}/`;
 const PAGE_PHOTOS = { home: 'images/home.jpg', work: 'images/work.jpg', about: 'images/about.jpg' };
