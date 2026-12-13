@@ -7,7 +7,7 @@
   <meta name="description" content="A little about Karthik Varma Pusapati.">
   <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body class="theme-about">
   <header class="site-header">
     <a class="logo" href="index.html">Karthik<span>.</span></a>
     <nav aria-label="Main">
@@ -19,13 +19,14 @@
   </header>
 
   <main>
-    <div class="about-intro">
-      <!-- Profile photo is set from the admin page; initials show until one exists -->
-      <div class="avatar" aria-hidden="true">KV<img src="images/profile.jpg" alt="" onerror="this.remove()"></div>
+    <div class="intro">
       <div>
+        <p class="eyebrow">Karthik Varma Pusapati</p>
         <h1 class="page-title">About <span class="gradient">me</span></h1>
-        <p class="lead">I'm Karthik Varma Pusapati. I started out in computer science, went on to study business analytics, and have spent the last 9+ years working where banking, systems and data meet. These days I'm in Dallas, leading AI and automation projects. When I'm not at work, I'm usually behind a camera.</p>
+        <p class="lead">I started out in computer science, went on to study business analytics, and have spent the last 9+ years working where banking, systems and data meet. These days I'm in Dallas, leading AI and automation projects. When I'm not at work, I'm usually on the road or behind a camera.</p>
       </div>
+      <!-- Replace from the admin page: Page photos → About -->
+      <figure class="portrait"><img src="images/about.jpg" alt="Karthik at the south entrance sign of Crater Lake National Park" width="719" height="900"></figure>
     </div>
 
     <section>
@@ -82,6 +83,6 @@
   <footer class="site-footer">
     © <span id="year"></span> Karthik Varma Pusapati · <a href="https://github.com/karthikvarma7227">GitHub</a>
   </footer>
-  <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+  <script src="js/site.js"></script>
 </body>
 </html>

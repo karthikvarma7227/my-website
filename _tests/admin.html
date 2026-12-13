@@ -11,7 +11,7 @@
 </head>
 <body>
   <!--
-    Tests the real admin page against an in-memory fake of the GitHub API: nothing is sent to GitHub.
+    Tests the real admin page against an in-memory fake of the login server (_worker/worker.js) and GitHub: nothing is sent anywhere.
     Run: python3 -m http.server 8765  (in the my-website folder), then open http://127.0.0.1:8765/_tests/admin.html
     GitHub Pages skips folders starting with "_", so this page is never published.
   -->
@@ -33,17 +33,22 @@
     const wait = ms => new Promise(r => setTimeout(r, ms));
     async function until(fn, ms = 5000) { const end = Date.now() + ms; while (Date.now() < end) { if (fn()) return true; await wait(50); } return false; }
 
-    // In-memory stand-in for GitHub's contents API.
+    // In-memory stand-in for the login server and the GitHub contents API behind it.
+    const SESSION = `${Math.floor(Date.now() / 1000) + 3600}.fake-signature`;
     function fakeGitHub() {
       const store = { 'posts.json': btoa('[]\n') }, shas = { 'posts.json': 's0' };
       let n = 0;
-      const api = { store, failNextPut: false };
+      const api = { store, failNextPut: false, expired: false };
       api.fetch = async (url, opts = {}) => {
-        const path = new URL(url).pathname.replace('/repos/karthikvarma7227/my-website', '');
+        const path = new URL(url).pathname;
         const method = opts.method || 'GET';
         const res = (status, body) => new Response(JSON.stringify(body ?? {}), { status });
-        if (path === '') return res(200, { name: 'my-website' });
-        const file = decodeURIComponent(path.replace('/contents/', ''));
+        if (path === '/login') {
+          const b = JSON.parse(opts.body);
+          return b.username === 'test-user' && b.password === 'test-pass' ? res(200, { session: SESSION }) : res(401, { message: 'Wrong username or password.' });
+        }
+        if (api.expired || opts.headers?.Authorization !== 'Bearer ' + SESSION) return res(401, { message: 'Signed out. Please sign in again.' });
+        const file = decodeURIComponent(path.replace('/gh/contents/', ''));
         if (method === 'GET') {
           // GitHub wraps base64 at 60 chars; mimic it so decoding must handle newlines
           return file in store ? res(200, { content: store[file].replace(/(.{60})/g, '$1\n'), sha: shas[file] }) : res(404, { message: 'Not Found' });
@@ -66,9 +71,9 @@
     }
 
     async function run() {
-      // Keep any real token on this origin safe: set it aside and put it back at the end.
-      const savedToken = localStorage.getItem('gh_token');
-      localStorage.removeItem('gh_token');
+      // Keep any real session on this origin safe: set it aside and put it back at the end.
+      const savedSession = localStorage.getItem('admin_session');
+      localStorage.removeItem('admin_session');
       const gh = fakeGitHub();
       const frame = document.getElementById('frame');
       try {
@@ -92,11 +97,18 @@
 
         check('starts signed out', !$('login').hidden && $('app').hidden);
 
-        $('token').value = 'fake-test-token';
-        $('login-form').requestSubmit();
-        await until(() => !$('app').hidden);
-        check('signs in with a valid token', !$('app').hidden);
-        check('token saved for next visit', localStorage.getItem('gh_token') === 'fake-test-token');
+        async function signIn(user, pass) {
+          $('username').value = user; $('password').value = pass;
+          $('login-status').textContent = '';
+          $('login-form').requestSubmit();
+          await until(() => !$('app').hidden || ($('login-status').textContent && !$('login-status').textContent.endsWith('…')));
+        }
+        await signIn('test-user', 'wrong');
+        check('wrong password is refused', $('app').hidden && $('login-status').textContent === 'Wrong username or password.', $('login-status').textContent);
+        await signIn('test-user', 'test-pass');
+        check('signs in with username and password', !$('app').hidden);
+        check('session saved for next visit', localStorage.getItem('admin_session') === SESSION);
+        check('password field cleared', $('password').value === '');
         check('date defaults to YYYY-MM-DD', /^\d{4}-\d{2}-\d{2}$/.test($('date').value), $('date').value);
 
         await post('Sunset at Munnar — café ☕ 🌅', 'Munnar, Kerala');
@@ -117,7 +129,7 @@
 
         gh.failNextPut = true;
         await post('Should fail', '');
-        check("token that can't write gets a clear message", status().includes('Read and write') && $('status').classList.contains('error'), status());
+        check("GitHub key that can't write gets a clear message", status().includes('Read and write') && $('status').classList.contains('error'), status());
         check('failed post is not published', posts().length === 2);
 
         const firstImage = posts()[0].image;
@@ -126,28 +138,38 @@
         check('delete removes the post', posts().length === 1 && posts()[0].caption === 'Sunset at Munnar — café ☕ 🌅');
         check('delete removes the photo file', !(firstImage in gh.store));
 
-        async function uploadProfile(w2, h2) {
+        async function uploadPagePhoto(page, w2, h2) {
           const dt = new w.DataTransfer();
           dt.items.add(await pngFile(w2, h2));
-          $('profile-photo').files = dt.files;
-          $('profile-form').requestSubmit();
-          await until(() => !$('profile-btn').disabled && !$('profile-status').textContent.endsWith('…'));
-          return $('profile-status').textContent;
+          $('photo-page').value = page;
+          $('page-photo').files = dt.files;
+          $('page-photo-status').textContent = '';
+          $('page-photo-form').requestSubmit();
+          await until(() => !$('page-photo-btn').disabled && $('page-photo-status').textContent && !$('page-photo-status').textContent.endsWith('…'));
+          return $('page-photo-status').textContent;
         }
-        let msg = await uploadProfile(1600, 1600);
-        const prof = gh.store['images/profile.jpg'];
-        check('first profile photo uploads', msg.startsWith('Profile photo updated') && !!prof && prof.startsWith('/9j/'), msg);
-        const pdims = await new Promise(r => { const i = new Image(); i.onload = () => r(i.width + 'x' + i.height); i.onerror = () => r('unreadable'); i.src = 'data:image/jpeg;base64,' + prof; });
-        check('profile photo resized to 800px', pdims === '800x800', pdims);
-        msg = await uploadProfile(1200, 900);
-        check('profile photo can be replaced', msg.startsWith('Profile photo updated') && gh.store['images/profile.jpg'] !== prof, msg);
+        let msg = await uploadPagePhoto('home', 1600, 2000);
+        const home = gh.store['images/home.jpg'];
+        check('home photo uploads', msg.startsWith('Photo updated') && !!home && home.startsWith('/9j/'), msg);
+        const pdims = await new Promise(r => { const i = new Image(); i.onload = () => r(i.width + 'x' + i.height); i.onerror = () => r('unreadable'); i.src = 'data:image/jpeg;base64,' + home; });
+        check('page photo resized to 1200px', pdims === '960x1200', pdims);
+        msg = await uploadPagePhoto('home', 1200, 900);
+        check('home photo can be replaced', msg.startsWith('Photo updated') && gh.store['images/home.jpg'] !== home, msg);
+        await uploadPagePhoto('about', 800, 1000);
+        check('about photo goes to its own file', !!gh.store['images/about.jpg'] && !gh.store['images/work.jpg']);
 
+        gh.expired = true;
+        await post('After expiry', '');
+        check('expired session sends you back to sign in', !$('login').hidden && $('app').hidden && localStorage.getItem('admin_session') === null, $('login-status').textContent);
+        gh.expired = false;
+
+        await signIn('test-user', 'test-pass');
         $('logout').click();
-        check('sign out forgets the token', localStorage.getItem('gh_token') === null && !$('login').hidden);
+        check('sign out forgets the session', localStorage.getItem('admin_session') === null && !$('login').hidden);
       } catch (e) {
         check('test ran without crashing', false, e.message);
       } finally {
-        if (savedToken) localStorage.setItem('gh_token', savedToken); else localStorage.removeItem('gh_token');
+        if (savedSession) localStorage.setItem('admin_session', savedSession); else localStorage.removeItem('admin_session');
       }
       const s = document.getElementById('summary');
       s.textContent = failures ? `${failures} check(s) failed` : 'All checks passed';

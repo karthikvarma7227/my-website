@@ -1,0 +1,9 @@
+name = "kv-admin"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+# 5 sign-in attempts per minute per IP address, so the password can't be guessed by brute force
+[[ratelimits]]
+name = "LOGIN_LIMIT"
+namespace_id = "7227"
+simple = { limit = 5, period = 60 }

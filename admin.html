@@ -20,39 +20,36 @@
 
     <section id="login" hidden>
       <h2>Sign in</h2>
-      <p class="muted">Your password is your GitHub access token for this site. Let your browser or password manager save it, and signing in becomes one click on any device.</p>
       <form class="form" id="login-form">
-        <!-- Lets password managers store the token under a username -->
-        <input type="text" name="username" autocomplete="username" value="karthikvarma7227" hidden>
+        <label>Username
+          <input id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+        </label>
         <label>Password
-          <input id="token" name="password" type="password" autocomplete="current-password" required>
+          <input id="password" name="password" type="password" autocomplete="current-password" required>
         </label>
         <div class="actions"><button class="btn primary" type="submit">Sign in</button></div>
         <p class="status error" id="login-status" aria-live="polite"></p>
       </form>
-      <details class="card" style="margin-top:2rem;max-width:560px">
-        <summary>How to get a token (one time)</summary>
-        <ol class="muted">
-          <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → New fine-grained token</a>.</li>
-          <li>Name it "Website admin" and choose an expiration date.</li>
-          <li>Under <b>Repository access</b>, choose <b>Only select repositories</b> → <b>my-website</b>.</li>
-          <li>Under <b>Permissions → Repository permissions</b>, set <b>Contents</b> to <b>Read and write</b>.</li>
-          <li>Click <b>Generate token</b>, copy it, paste it above and sign in. When your browser offers to save the password, say yes.</li>
-        </ol>
-      </details>
     </section>
 
     <div id="app" hidden>
       <section>
-        <h2>Profile photo</h2>
-        <form class="form" id="profile-form">
-          <img id="profile-current" class="avatar" alt="Current profile photo" onerror="this.hidden = true" hidden>
-          <label>New photo
-            <input id="profile-photo" type="file" accept="image/*" required>
-            <small>Shown on the Home and About pages. A square-ish photo of your face works best.</small>
+        <h2>Page photos</h2>
+        <form class="form" id="page-photo-form">
+          <label>Page
+            <select id="photo-page">
+              <option value="home">Home</option>
+              <option value="work">Work</option>
+              <option value="about">About</option>
+            </select>
           </label>
-          <div class="actions"><button class="btn primary" id="profile-btn" type="submit">Update profile photo</button></div>
-          <p class="status" id="profile-status" aria-live="polite"></p>
+          <img id="page-photo-current" class="preview" alt="Current photo on this page" onerror="this.hidden = true" hidden>
+          <label>New photo
+            <input id="page-photo" type="file" accept="image/*" required>
+            <small>A portrait (taller than wide) photo of you works best.</small>
+          </label>
+          <div class="actions"><button class="btn primary" id="page-photo-btn" type="submit">Replace photo</button></div>
+          <p class="status" id="page-photo-status" aria-live="polite"></p>
         </form>
       </section>
 

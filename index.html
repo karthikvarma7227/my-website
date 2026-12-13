@@ -7,7 +7,7 @@
   <meta name="description" content="Karthik Varma: work, photography, and a little about me.">
   <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body class="theme-home">
   <header class="site-header">
     <a class="logo" href="index.html">Karthik<span>.</span></a>
     <nav aria-label="Main">
@@ -18,36 +18,44 @@
     </nav>
   </header>
 
-  <div class="hero">
-    <div class="hero-content">
-      <!-- Profile photo is set from the admin page; initials show until one exists -->
-      <div class="avatar" aria-hidden="true">KV<img src="images/profile.jpg" alt="" onerror="this.remove()"></div>
-      <h1>Hi, I'm <span class="gradient">Karthik</span>.</h1>
-      <p class="lead">Project manager and business systems analyst in Dallas. 9+ years helping banks and lenders modernize their systems, now leading AI and automation projects at Longbridge Financial.</p>
-      <div class="actions">
-        <a class="btn primary" href="work.html">See my work</a>
-        <a class="btn" href="photography.html">Photography</a>
-      </div>    </div>
+  <div class="sky">
+    <div class="hero intro">
+      <div>
+        <p class="eyebrow">Dallas, TX</p>
+        <h1>Hi, I'm <span class="gradient">Karthik</span>.</h1>
+        <p class="lead">Project manager and business systems analyst. 9+ years helping banks and lenders modernize their systems, now leading AI and automation projects at Longbridge Financial.</p>
+        <div class="actions">
+          <a class="btn primary" href="work.html">See my work</a>
+          <a class="btn" href="photography.html">Photography</a>
+        </div>
+        <a class="scroll-cue" href="#glance">Scroll <span aria-hidden="true">↓</span></a>
+      </div>
+      <!-- Replace from the admin page: Page photos → Home -->
+      <figure class="portrait"><img src="images/home.jpg" alt="Karthik on a ferry with the New York City skyline behind him" width="768" height="1024"></figure>
+    </div>
   </div>
 
   <main>
-    <section>
-      <h2>Explore</h2>
+    <section id="glance">
+      <h2>At a glance</h2>
       <div class="grid">
         <a class="card" href="work.html">
-          <span class="emoji" aria-hidden="true">💼</span>
-          <h3>Work</h3>
-          <p>My work at Longbridge, past roles and skills. Download my résumé.</p>
+          <span class="emoji" aria-hidden="true">🤖</span>
+          <h3>Now</h3>
+          <p>Leading AI and automation projects at Longbridge Financial: automated underwriting decisions, quality-control feedback, and testing AI voice agents.</p>
+          <span class="more">My work →</span>
         </a>
-        <a class="card" href="photography.html">
-          <span class="emoji" aria-hidden="true">📷</span>
-          <h3>Karthik's Photography</h3>
-          <p>Places I've been and moments I've caught.</p>
+        <a class="card" href="work.html#before">
+          <span class="emoji" aria-hidden="true">🏦</span>
+          <h3>Before</h3>
+          <p>9+ years at Bank of America, Caliber Home Loans, Flagstar and Citizens Bank, on lending platforms, regulatory reporting and data.</p>
+          <span class="more">Past roles →</span>
         </a>
         <a class="card" href="about.html">
-          <span class="emoji" aria-hidden="true">👋</span>
-          <h3>About me</h3>
-          <p>Who I am outside of work.</p>
+          <span class="emoji" aria-hidden="true">🌲</span>
+          <h3>Off the clock</h3>
+          <p>Travel, trails and national parks, usually with a camera in hand.</p>
+          <span class="more">About me →</span>
         </a>
       </div>
     </section>
@@ -57,10 +65,19 @@
       <div class="strip" id="latest-strip"></div>
       <p><a href="photography.html">See all photos →</a></p>
     </section>
+
+    <section>
+      <h2>Let's talk</h2>
+      <p class="muted">Open to conversations about business systems, data and AI projects in financial services.</p>
+      <div class="actions">
+        <a class="btn primary" href="work.html#contact">Get in touch</a>
+        <a class="btn" href="resume.pdf" download="Karthik-Varma-Pusapati-Resume.pdf">⬇ Résumé</a>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
-    © <span id="year"></span> Karthik Varma Pusapati ·<a href="https://github.com/karthikvarma7227">GitHub</a>
+    © <span id="year"></span> Karthik Varma Pusapati · <a href="https://github.com/karthikvarma7227">GitHub</a>
   </footer>
 
   <dialog class="lightbox" id="lightbox" aria-label="Photo">
@@ -69,9 +86,9 @@
     <div class="info"><p class="cap"></p><p class="meta"></p></div>
   </dialog>
 
+  <script src="js/site.js"></script>
   <script src="js/photos.js"></script>
   <script>
-    document.getElementById('year').textContent = new Date().getFullYear();
     const open = setupLightbox();
     loadPosts().then(posts => {
       if (!posts.length) return;

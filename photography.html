@@ -7,7 +7,7 @@
   <meta name="description" content="Photos by Karthik Varma, with where and when they were taken.">
   <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body class="theme-photo">
   <header class="site-header">
     <a class="logo" href="index.html">Karthik<span>.</span></a>
     <nav aria-label="Main">
@@ -36,9 +36,9 @@
     <div class="info"><p class="cap"></p><p class="meta"></p></div>
   </dialog>
 
+  <script src="js/site.js"></script>
   <script src="js/photos.js"></script>
   <script>
-    document.getElementById('year').textContent = new Date().getFullYear();
     const open = setupLightbox();
     const empty = document.getElementById('empty');
     loadPosts().then(posts => {

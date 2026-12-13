@@ -1,1 +1,4 @@
 .DS_Store
+_worker/.dev.vars
+_worker/.wrangler/
+node_modules/

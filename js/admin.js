@@ -1,25 +1,24 @@
-// Admin for the photography page: posts go straight into the GitHub repo, and GitHub Pages publishes them.
-// shortcut: login is a GitHub fine-grained token kept in this browser's localStorage; move to a real auth backend (e.g. Supabase) if anyone besides Karthik ever needs to post.
+// Admin for the site. Karthik signs in with a username and password; the login server (_worker/worker.js)
+// checks them, holds the GitHub key, and saves changes to the repo. GitHub Pages then publishes them.
 const OWNER = 'karthikvarma7227', REPO = 'my-website', BRANCH = 'main';
-const API = `https://api.github.com/repos/${OWNER}/${REPO}`;
+const WORKER = location.hostname === '127.0.0.1' ? 'http://127.0.0.1:8787' : 'https://kv-admin.WORKERS_SUBDOMAIN.workers.dev';
+const API = WORKER + '/gh';
 const RAW = `https://raw.githubusercontent.com/${OWNER}/${REPO}/${BRANCH}/`;
-let token = localStorage.getItem('gh_token');
+const PAGE_PHOTOS = { home: 'images/home.jpg', work: 'images/work.jpg', about: 'images/about.jpg' };
+let session = localStorage.getItem('admin_session');
+const sessionValid = s => !!s && Number(s.split('.')[0]) > Date.now() / 1000; // "<expiry>.<signature>"
 
 async function gh(path, opts = {}) {
   const res = await fetch(API + path, {
     ...opts,
     cache: 'no-store',
-    headers: {
-      Authorization: `Bearer ${token}`,
-      Accept: 'application/vnd.github+json',
-      'X-GitHub-Api-Version': '2022-11-28',
-      ...(opts.body ? { 'Content-Type': 'application/json' } : {})
-    }
+    headers: { Authorization: `Bearer ${session}`, ...(opts.body ? { 'Content-Type': 'application/json' } : {}) }
   });
   if (!res.ok) {
     const msg = (await res.json().catch(() => ({}))).message || res.statusText;
-    if (res.status === 403) throw new Error(`This token can’t post. On GitHub, set the token’s Contents permission to “Read and write”. (GitHub said: ${msg})`);
-    throw new Error(`GitHub said: ${msg} (${res.status})`);
+    if (res.status === 401) signOut(msg);
+    if (res.status === 403) throw new Error(`The site's GitHub key can't save changes. On GitHub, set its Contents permission to “Read and write”. (GitHub said: ${msg})`);
+    throw new Error(`${msg} (${res.status})`);
   }
   return res.status === 204 ? null : res.json();
 }
@@ -71,14 +70,13 @@ async function addPost({ file, caption, location, date }) {
   await writePosts(posts, sha, `Post photo: ${caption || image}`);
 }
 
-const PROFILE = 'images/profile.jpg';
-
-async function setProfilePhoto(file) {
-  const content = await toJpegB64(file, 800);
-  const existing = await gh(`/contents/${PROFILE}?ref=${BRANCH}`).catch(() => null); // none yet on first upload
-  await gh(`/contents/${PROFILE}`, {
+async function setPagePhoto(page, file) {
+  const path = PAGE_PHOTOS[page];
+  const content = await toJpegB64(file, 1200);
+  const existing = await gh(`/contents/${path}?ref=${BRANCH}`).catch(() => null); // none yet on first upload
+  await gh(`/contents/${path}`, {
     method: 'PUT',
-    body: JSON.stringify({ message: 'Update profile photo', content, branch: BRANCH, ...(existing && { sha: existing.sha }) })
+    body: JSON.stringify({ message: `Update ${page} page photo`, content, branch: BRANCH, ...(existing && { sha: existing.sha }) })
   });
 }
 
@@ -95,10 +93,10 @@ async function deletePost(id) {
 const $ = id => document.getElementById(id);
 function setStatus(msg, isError = false, el = $('status')) { el.textContent = msg; el.classList.toggle('error', isError); }
 
-function showProfile() {
-  const img = $('profile-current');
+function showPagePhoto() {
+  const img = $('page-photo-current');
   img.hidden = false;
-  img.src = RAW + PROFILE + '?t=' + Date.now();
+  img.src = RAW + PAGE_PHOTOS[$('photo-page').value] + '?t=' + Date.now();
 }
 
 async function renderList() {
@@ -137,19 +135,28 @@ async function renderList() {
 function showApp(signedIn) {
   $('login').hidden = signedIn;
   $('app').hidden = !signedIn;
-  if (signedIn) { showProfile(); renderList().catch(e => setStatus(e.message, true)); }
+  if (signedIn) { showPagePhoto(); renderList().catch(e => setStatus(e.message, true)); }
 }
 
-$('profile-form').addEventListener('submit', async e => {
+function signOut(message = '') {
+  localStorage.removeItem('admin_session');
+  session = null;
+  $('login-status').textContent = message;
+  showApp(false);
+}
+
+$('photo-page').addEventListener('change', showPagePhoto);
+
+$('page-photo-form').addEventListener('submit', async e => {
   e.preventDefault();
-  const btn = $('profile-btn'), el = $('profile-status');
+  const btn = $('page-photo-btn'), el = $('page-photo-status');
   btn.disabled = true;
   try {
     setStatus('Uploading…', false, el);
-    await setProfilePhoto($('profile-photo').files[0]);
-    e.target.reset();
-    setStatus('Profile photo updated. The site shows it within about 10 minutes.', false, el);
-    showProfile();
+    await setPagePhoto($('photo-page').value, $('page-photo').files[0]);
+    $('page-photo').value = '';
+    setStatus('Photo updated. The site shows it within about 10 minutes.', false, el);
+    showPagePhoto();
   } catch (err) {
     setStatus(err.message, true, el);
   } finally {
@@ -160,25 +167,26 @@ $('profile-form').addEventListener('submit', async e => {
 $('login-form').addEventListener('submit', async e => {
   e.preventDefault();
   const loginStatus = $('login-status');
-  token = $('token').value.trim();
-  loginStatus.textContent = 'Checking…';
+  loginStatus.textContent = 'Signing in…';
   try {
-    await gh(''); // proves the token is valid; GitHub can't tell us up front whether it may write
-    localStorage.setItem('gh_token', token);
-    $('token').value = '';
+    const res = await fetch(WORKER + '/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: $('username').value.trim(), password: $('password').value })
+    });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(body.message || `Sign-in failed (${res.status})`);
+    session = body.session;
+    localStorage.setItem('admin_session', session);
+    $('password').value = '';
     loginStatus.textContent = '';
     showApp(true);
   } catch (err) {
-    token = null;
-    loginStatus.textContent = err.message.includes('401') ? 'That token didn’t work. Check it and try again.' : err.message;
+    loginStatus.textContent = err instanceof TypeError ? "Couldn't reach the login server. Try again in a moment." : err.message;
   }
 });
 
-$('logout').addEventListener('click', () => {
-  localStorage.removeItem('gh_token');
-  token = null;
-  showApp(false);
-});
+$('logout').addEventListener('click', () => signOut());
 
 $('photo').addEventListener('change', () => {
   const f = $('photo').files[0];
@@ -212,4 +220,5 @@ $('post-form').addEventListener('submit', async e => {
   }
 });
 
-showApp(!!token);
+if (!sessionValid(session)) localStorage.removeItem('admin_session');
+showApp(sessionValid(session));

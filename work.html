@@ -7,7 +7,7 @@
   <meta name="description" content="Karthik Varma Pusapati: Senior Business Systems and Data Analyst with 9+ years in banking and lending systems.">
   <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body class="theme-work">
   <header class="site-header">
     <a class="logo" href="index.html">Karthik<span>.</span></a>
     <nav aria-label="Main">
@@ -19,12 +19,18 @@
   </header>
 
   <main>
-    <p class="eyebrow">Karthik Varma Pusapati</p>
-    <h1 class="page-title">Senior Business Systems &amp; <span class="gradient">Data Analyst</span></h1>
-    <p class="lead">9+ years helping banks and lenders modernize their systems and trust their data, across treasury, commercial and mortgage lending, and regulatory reporting. Today I lead AI and automation projects at Longbridge Financial.</p>
-    <div class="actions">
-      <a class="btn primary" href="resume.pdf" download="Karthik-Varma-Pusapati-Resume.pdf">⬇ Download résumé</a>
-      <a class="btn" href="#contact">Get in touch</a>
+    <div class="intro small-photo">
+      <div>
+        <p class="eyebrow">Karthik Varma Pusapati</p>
+        <h1 class="page-title">Senior Business Systems &amp; <span class="gradient">Data Analyst</span></h1>
+        <p class="lead">9+ years helping banks and lenders modernize their systems and trust their data, across treasury, commercial and mortgage lending, and regulatory reporting. Today I lead AI and automation projects at Longbridge Financial.</p>
+        <div class="actions">
+          <a class="btn primary" href="resume.pdf" download="Karthik-Varma-Pusapati-Resume.pdf">⬇ Download résumé</a>
+          <a class="btn" href="#contact">Get in touch</a>
+        </div>
+      </div>
+      <!-- Replace from the admin page: Page photos → Work -->
+      <figure class="portrait"><img src="images/work.jpg" alt="Karthik on a mountain road lined with autumn trees" width="360" height="480"></figure>
     </div>
 
     <section aria-labelledby="current">
@@ -60,7 +66,7 @@
       </div>
     </section>
 
-    <section>
+    <section id="before">
       <h2>Before Longbridge</h2>
       <ol class="jobs">
         <li class="card">
@@ -147,6 +153,6 @@
   <footer class="site-footer">
     © <span id="year"></span> Karthik Varma Pusapati · <a href="https://github.com/karthikvarma7227">GitHub</a>
   </footer>
-  <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+  <script src="js/site.js"></script>
 </body>
 </html>
