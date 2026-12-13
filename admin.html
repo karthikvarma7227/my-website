@@ -20,10 +20,12 @@
 
     <section id="login" hidden>
       <h2>Sign in</h2>
-      <p class="muted">Paste your GitHub access token for this site. It's saved only in this browser, so you'll only need to do this once per device.</p>
+      <p class="muted">Your password is your GitHub access token for this site. Let your browser or password manager save it, and signing in becomes one click on any device.</p>
       <form class="form" id="login-form">
-        <label>Access token
-          <input id="token" type="password" autocomplete="off" required>
+        <!-- Lets password managers store the token under a username -->
+        <input type="text" name="username" autocomplete="username" value="karthikvarma7227" hidden>
+        <label>Password
+          <input id="token" name="password" type="password" autocomplete="current-password" required>
         </label>
         <div class="actions"><button class="btn primary" type="submit">Sign in</button></div>
         <p class="status error" id="login-status" aria-live="polite"></p>
@@ -35,12 +37,25 @@
           <li>Name it "Website admin" and choose an expiration date.</li>
           <li>Under <b>Repository access</b>, choose <b>Only select repositories</b> → <b>my-website</b>.</li>
           <li>Under <b>Permissions → Repository permissions</b>, set <b>Contents</b> to <b>Read and write</b>.</li>
-          <li>Click <b>Generate token</b>, copy it and paste it above. Keep it private, like a password.</li>
+          <li>Click <b>Generate token</b>, copy it, paste it above and sign in. When your browser offers to save the password, say yes.</li>
         </ol>
       </details>
     </section>
 
     <div id="app" hidden>
+      <section>
+        <h2>Profile photo</h2>
+        <form class="form" id="profile-form">
+          <img id="profile-current" class="avatar" alt="Current profile photo" onerror="this.hidden = true" hidden>
+          <label>New photo
+            <input id="profile-photo" type="file" accept="image/*" required>
+            <small>Shown on the Home and About pages. A square-ish photo of your face works best.</small>
+          </label>
+          <div class="actions"><button class="btn primary" id="profile-btn" type="submit">Update profile photo</button></div>
+          <p class="status" id="profile-status" aria-live="polite"></p>
+        </form>
+      </section>
+
       <section>
         <h2>New post</h2>
         <form class="form" id="post-form">

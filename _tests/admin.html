@@ -126,6 +126,22 @@
         check('delete removes the post', posts().length === 1 && posts()[0].caption === 'Sunset at Munnar — café ☕ 🌅');
         check('delete removes the photo file', !(firstImage in gh.store));
 
+        async function uploadProfile(w2, h2) {
+          const dt = new w.DataTransfer();
+          dt.items.add(await pngFile(w2, h2));
+          $('profile-photo').files = dt.files;
+          $('profile-form').requestSubmit();
+          await until(() => !$('profile-btn').disabled && !$('profile-status').textContent.endsWith('…'));
+          return $('profile-status').textContent;
+        }
+        let msg = await uploadProfile(1600, 1600);
+        const prof = gh.store['images/profile.jpg'];
+        check('first profile photo uploads', msg.startsWith('Profile photo updated') && !!prof && prof.startsWith('/9j/'), msg);
+        const pdims = await new Promise(r => { const i = new Image(); i.onload = () => r(i.width + 'x' + i.height); i.onerror = () => r('unreadable'); i.src = 'data:image/jpeg;base64,' + prof; });
+        check('profile photo resized to 800px', pdims === '800x800', pdims);
+        msg = await uploadProfile(1200, 900);
+        check('profile photo can be replaced', msg.startsWith('Profile photo updated') && gh.store['images/profile.jpg'] !== prof, msg);
+
         $('logout').click();
         check('sign out forgets the token', localStorage.getItem('gh_token') === null && !$('login').hidden);
       } catch (e) {

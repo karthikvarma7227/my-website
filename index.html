@@ -19,16 +19,15 @@
   </header>
 
   <div class="hero">
-    <canvas aria-hidden="true"></canvas>
     <div class="hero-content">
+      <!-- Profile photo is set from the admin page; initials show until one exists -->
+      <div class="avatar" aria-hidden="true">KV<img src="images/profile.jpg" alt="" onerror="this.remove()"></div>
       <h1>Hi, I'm <span class="gradient">Karthik</span>.</h1>
       <p class="lead">Project manager and business systems analyst in Dallas. 9+ years helping banks and lenders modernize their systems, now leading AI and automation projects at Longbridge Financial.</p>
       <div class="actions">
         <a class="btn primary" href="work.html">See my work</a>
         <a class="btn" href="photography.html">Photography</a>
-      </div>
-      <p class="hero-hint">Move your cursor to stir the stars. Click to set off a spark.</p>
-    </div>
+      </div>    </div>
   </div>
 
   <main>
@@ -70,7 +69,6 @@
     <div class="info"><p class="cap"></p><p class="meta"></p></div>
   </dialog>
 
-  <script src="js/stars.js"></script>
   <script src="js/photos.js"></script>
   <script>
     document.getElementById('year').textContent = new Date().getFullYear();

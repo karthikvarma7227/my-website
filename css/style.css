@@ -125,21 +125,17 @@ a.card:hover { transform: translateY(-4px); border-color: #7af0ff66; }
 @media (max-width: 640px) { .jobs li { grid-template-columns: 1fr; } }
 .tags + h3, h3 + .tags { margin-top: .8rem; }
 
-/* Home hero with star field */
+/* Home hero */
 .hero {
-  position: relative; overflow: hidden;
-  min-height: calc(100vh - 60px); min-height: calc(100svh - 60px);
+  min-height: 75vh;
   display: flex; align-items: center; justify-content: center; text-align: center;
-  background: radial-gradient(ellipse at 50% 40%, #12162b 0%, var(--bg) 70%);
-  cursor: crosshair;
+  background: radial-gradient(ellipse at 50% 30%, #161a35 0%, var(--bg) 70%);
 }
-.hero canvas { position: absolute; inset: 0; }
-.hero-content { position: relative; padding: 2rem 1.2rem; pointer-events: none; }
-.hero-content a { pointer-events: auto; }
-.hero h1 { font-size: clamp(2.6rem, 9vw, 6rem); margin: 0 0 1rem; }
+.hero-content { padding: 3rem 1.2rem; }
+.hero .avatar { margin: 0 auto 1.6rem; }
+.hero h1 { font-size: clamp(2.6rem, 9vw, 5.5rem); margin: 0 0 1rem; }
 .hero .lead { margin: 0 auto 2rem; }
 .hero .actions { justify-content: center; }
-.hero-hint { margin-top: 2.5rem; font-size: .85rem; color: #8088b0; }
 
 /* Photos */
 .gallery { columns: 3 280px; column-gap: 1.2rem; }
@@ -181,7 +177,9 @@ dialog.lightbox .close {
   font-size: clamp(2.5rem, 6vw, 4rem); font-weight: 700; color: #07080f;
   background: linear-gradient(135deg, var(--accent), var(--accent2), var(--accent3));
   box-shadow: 0 0 40px #a78bfa55;
+  position: relative; overflow: hidden;
 }
+.avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 @media (max-width: 640px) {
   .about-intro { grid-template-columns: 1fr; justify-items: center; text-align: center; }
 }

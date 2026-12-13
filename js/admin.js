@@ -71,6 +71,17 @@ async function addPost({ file, caption, location, date }) {
   await writePosts(posts, sha, `Post photo: ${caption || image}`);
 }
 
+const PROFILE = 'images/profile.jpg';
+
+async function setProfilePhoto(file) {
+  const content = await toJpegB64(file, 800);
+  const existing = await gh(`/contents/${PROFILE}?ref=${BRANCH}`).catch(() => null); // none yet on first upload
+  await gh(`/contents/${PROFILE}`, {
+    method: 'PUT',
+    body: JSON.stringify({ message: 'Update profile photo', content, branch: BRANCH, ...(existing && { sha: existing.sha }) })
+  });
+}
+
 async function deletePost(id) {
   const { posts, sha } = await readPosts();
   const post = posts.find(p => p.id === id);
@@ -82,8 +93,13 @@ async function deletePost(id) {
 
 // ---- page wiring ----
 const $ = id => document.getElementById(id);
-const statusEl = $('status');
-function setStatus(msg, isError = false) { statusEl.textContent = msg; statusEl.classList.toggle('error', isError); }
+function setStatus(msg, isError = false, el = $('status')) { el.textContent = msg; el.classList.toggle('error', isError); }
+
+function showProfile() {
+  const img = $('profile-current');
+  img.hidden = false;
+  img.src = RAW + PROFILE + '?t=' + Date.now();
+}
 
 async function renderList() {
   const list = $('post-list');
@@ -121,8 +137,25 @@ async function renderList() {
 function showApp(signedIn) {
   $('login').hidden = signedIn;
   $('app').hidden = !signedIn;
-  if (signedIn) renderList().catch(e => setStatus(e.message, true));
+  if (signedIn) { showProfile(); renderList().catch(e => setStatus(e.message, true)); }
 }
+
+$('profile-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = $('profile-btn'), el = $('profile-status');
+  btn.disabled = true;
+  try {
+    setStatus('Uploading…', false, el);
+    await setProfilePhoto($('profile-photo').files[0]);
+    e.target.reset();
+    setStatus('Profile photo updated. The site shows it within about 10 minutes.', false, el);
+    showProfile();
+  } catch (err) {
+    setStatus(err.message, true, el);
+  } finally {
+    btn.disabled = false;
+  }
+});
 
 $('login-form').addEventListener('submit', async e => {
   e.preventDefault();
