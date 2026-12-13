@@ -3,81 +3,76 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Karthik Varma</title>
-  <meta name="description" content="Karthik Varma: work, photography, and a little about me.">
+  <title>Karthik Varma Pusapati</title>
+  <meta name="description" content="Karthik Varma Pusapati: project manager and business systems analyst in Dallas. Work, photography, and a little about me.">
   <link rel="stylesheet" href="css/style.css">
 </head>
-<body class="theme-home">
+<body>
   <header class="site-header">
-    <a class="logo" href="/">Karthik<span>.</span></a>
+    <a class="logo" href="/">Karthik Varma<span>.</span></a>
     <nav aria-label="Main">
-      <a href="/" aria-current="page">Home</a>
       <a href="/work">Work</a>
       <a href="/photography">Photography</a>
       <a href="/about">About</a>
     </nav>
   </header>
 
-  <div class="sky">
-    <div class="hero intro">
-      <div>
-        <p class="eyebrow">Dallas, TX</p>
-        <h1>Hi, I'm <span class="gradient">Karthik</span>.</h1>
-        <p class="lead">Project manager and business systems analyst. 9+ years helping banks and lenders modernize their systems, now leading AI and automation projects at Longbridge Financial.</p>
-        <div class="actions">
-          <a class="btn primary" href="/work">See my work</a>
-          <a class="btn" href="/photography">Photography</a>
-        </div>
-        <a class="scroll-cue" href="#glance">Scroll <span aria-hidden="true">↓</span></a>
-      </div>
-      <!-- Replace from the admin page: Page photos → Home -->
-      <figure class="portrait"><img src="images/home.jpg" alt="Karthik on a ferry with the New York City skyline behind him" width="768" height="1024"></figure>
-    </div>
-  </div>
-
   <main>
-    <section id="glance">
-      <h2>At a glance</h2>
-      <div class="grid">
-        <a class="card" href="/work">
-          <span class="emoji" aria-hidden="true">🤖</span>
-          <h3>Now</h3>
-          <p>Leading AI and automation projects at Longbridge Financial: automated underwriting decisions, quality-control feedback, and testing AI voice agents.</p>
-          <span class="more">My work →</span>
-        </a>
-        <a class="card" href="/work#before">
-          <span class="emoji" aria-hidden="true">🏦</span>
-          <h3>Before</h3>
-          <p>9+ years at Bank of America, Caliber Home Loans, Flagstar and Citizens Bank, on lending platforms, regulatory reporting and data.</p>
-          <span class="more">Past roles →</span>
-        </a>
-        <a class="card" href="/about">
-          <span class="emoji" aria-hidden="true">🌲</span>
-          <h3>Off the clock</h3>
-          <p>Travel, trails and national parks, usually with a camera in hand.</p>
-          <span class="more">About me →</span>
-        </a>
-      </div>
+    <!-- Replace from the admin page: Page photos → Home -->
+    <figure class="dither" data-focus="0.3">
+      <img src="images/home.jpg" alt="Karthik on a ferry with the New York City skyline behind him" width="768" height="1024">
+      <figcaption class="caption">Hover or drag across the photo to develop it.</figcaption>
+    </figure>
+
+    <h1>Hi, I'm Karthik.</h1>
+    <p>I'm a project manager and business systems analyst in Dallas. Today I lead AI and automation projects at <a href="/work">Longbridge Financial</a>, bringing smarter, faster decisions to mortgage underwriting and loan servicing.</p>
+    <p>Before that I spent 9+ years helping banks and lenders modernize their systems and trust their data, at <strong>Citizens Bank</strong>, <strong>Flagstar</strong>, <strong>Caliber Home Loans</strong> and <strong>Bank of America</strong>.</p>
+    <p>Away from work I'm usually on a trail or a road trip with a camera. Some of what I catch ends up in <a href="/photography">my photography</a>.</p>
+
+    <section>
+      <h2>Explore</h2>
+      <ul class="list">
+        <li><a href="/work">
+          <h3>Work</h3>
+          <p>My role at Longbridge, where I've been before, skills, and my résumé.</p>
+        </a></li>
+        <li><a href="/photography">
+          <h3>Photography</h3>
+          <p>Places I've been and moments I've caught, posted as I go.</p>
+        </a></li>
+        <li><a href="/about">
+          <h3>About</h3>
+          <p>How I got here, and a few quick facts.</p>
+        </a></li>
+      </ul>
     </section>
 
     <section id="latest" hidden>
       <h2>Latest photos</h2>
       <div class="strip" id="latest-strip"></div>
-      <p><a href="/photography">See all photos →</a></p>
     </section>
 
     <section>
-      <h2>Let's talk</h2>
-      <p class="muted">Open to conversations about business systems, data and AI projects in financial services.</p>
-      <div class="actions">
-        <a class="btn primary" href="/work#contact">Get in touch</a>
-        <a class="btn" href="resume.pdf" download="Karthik-Varma-Pusapati-Resume.pdf">⬇ Résumé</a>
-      </div>
+      <h2>Elsewhere</h2>
+      <ul class="list">
+        <li><a href="mailto:karthikvarmapusapati@gmail.com">
+          <h3>Email</h3>
+          <p>karthikvarmapusapati@gmail.com</p>
+        </a></li>
+        <li><a href="resume.pdf" download="Karthik-Varma-Pusapati-Resume.pdf">
+          <h3>Résumé</h3>
+          <p>Download as PDF.</p>
+        </a></li>
+        <li><a href="https://github.com/karthikvarma7227">
+          <h3>GitHub</h3>
+          <p>@karthikvarma7227</p>
+        </a></li>
+      </ul>
     </section>
   </main>
 
   <footer class="site-footer">
-    © <span id="year"></span> Karthik Varma Pusapati · <a href="https://github.com/karthikvarma7227">GitHub</a>
+    © <span id="year"></span> Karthik Varma Pusapati
   </footer>
 
   <dialog class="lightbox" id="lightbox" aria-label="Photo">

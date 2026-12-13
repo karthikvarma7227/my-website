@@ -7,11 +7,10 @@
   <meta name="description" content="A little about Karthik Varma Pusapati.">
   <link rel="stylesheet" href="css/style.css">
 </head>
-<body class="theme-about">
+<body class="ink-about">
   <header class="site-header">
-    <a class="logo" href="/">Karthik<span>.</span></a>
+    <a class="logo" href="/">Karthik Varma<span>.</span></a>
     <nav aria-label="Main">
-      <a href="/">Home</a>
       <a href="/work">Work</a>
       <a href="/photography">Photography</a>
       <a href="/about" aria-current="page">About</a>
@@ -19,69 +18,57 @@
   </header>
 
   <main>
-    <div class="intro">
-      <div>
-        <p class="eyebrow">Karthik Varma Pusapati</p>
-        <h1 class="page-title">About <span class="gradient">me</span></h1>
-        <p class="lead">I started out in computer science, went on to study business analytics, and have spent the last 9+ years working where banking, systems and data meet. These days I'm in Dallas, leading AI and automation projects. When I'm not at work, I'm usually on the road or behind a camera.</p>
-      </div>
-      <!-- Replace from the admin page: Page photos → About -->
-      <figure class="portrait"><img src="images/about.jpg" alt="Karthik at the south entrance sign of Crater Lake National Park" width="719" height="900"></figure>
-    </div>
+    <!-- Replace from the admin page: Page photos → About -->
+    <figure class="dither" data-focus="0.45">
+      <img src="images/about.jpg" alt="Karthik at the south entrance sign of Crater Lake National Park" width="719" height="900">
+      <figcaption class="caption">Hover or drag across the photo to develop it.</figcaption>
+    </figure>
+
+    <h1>About</h1>
+    <p>I'm Karthik Varma Pusapati. I started out in computer science, went on to study business analytics, and have spent the last 9+ years working where <strong>banking, systems and data</strong> meet.</p>
+    <p>These days I'm in Dallas, leading AI and automation projects. When I'm not at work, I'm usually on the road or behind a camera: national parks, trails, and city skylines.</p>
 
     <section>
       <h2>My path</h2>
-      <ol class="timeline">
+      <ol class="list">
         <li>
           <h3>Computer science</h3>
-          <p class="when">B.Tech, Lovely Professional University</p>
+          <p>B.Tech, Lovely Professional University</p>
         </li>
         <li>
           <h3>Business analytics</h3>
-          <p class="when">M.S., University of Delaware</p>
+          <p>M.S., University of Delaware</p>
         </li>
         <li>
           <h3>Banking &amp; lending</h3>
-          <p class="when">Bank of America, Caliber Home Loans, Flagstar Bank, Citizens Bank</p>
+          <p>Bank of America, Caliber Home Loans, Flagstar Bank, Citizens Bank</p>
         </li>
-        <li>
+        <li><a href="/work">
           <h3>Today</h3>
-          <p class="when">Project manager for AI &amp; automation at Longbridge Financial</p>
-        </li>
+          <p>Project manager for AI &amp; automation at Longbridge Financial</p>
+        </a></li>
       </ol>
-    </section>
-
-    <section>
-      <h2>Outside of work</h2>
-      <!-- EDIT: add a card per hobby or interest -->
-      <div class="grid">
-        <a class="card" href="/photography">
-          <span class="emoji" aria-hidden="true">📷</span>
-          <h3>Photography</h3>
-          <p>Places I've been and moments I've caught, posted as I go. See my photos →</p>
-        </a>
-      </div>
     </section>
 
     <section>
       <h2>Quick facts</h2>
       <ul class="tags">
-        <li>📍 Based in Dallas, TX</li>
-        <li>🏦 9+ years in banking &amp; lending</li>
-        <li>🎓 M.S., University of Delaware</li>
-        <li>📊 Tableau &amp; Power BI certified</li>
-        <li>⚙️ Lean Six Sigma Green Belt</li>
+        <li>Based in Dallas, TX</li>
+        <li>9+ years in banking &amp; lending</li>
+        <li>M.S., University of Delaware</li>
+        <li>Tableau &amp; Power BI certified</li>
+        <li>Lean Six Sigma Green Belt</li>
       </ul>
     </section>
 
     <section>
       <h2>Say hi</h2>
-      <p class="muted">Want to talk about work, photos, or anything else? <a href="/work#contact">Here's how to reach me.</a></p>
+      <p>Want to talk about work, photos, or anything else? <a href="mailto:karthikvarmapusapati@gmail.com">Email me</a>, or see my <a href="/photography">photography</a>.</p>
     </section>
   </main>
 
   <footer class="site-footer">
-    © <span id="year"></span> Karthik Varma Pusapati · <a href="https://github.com/karthikvarma7227">GitHub</a>
+    © <span id="year"></span> Karthik Varma Pusapati
   </footer>
   <script src="js/site.js"></script>
 </body>

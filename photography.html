@@ -3,31 +3,32 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Karthik's Photography</title>
+  <title>Photography · Karthik Varma Pusapati</title>
   <meta name="description" content="Photos by Karthik Varma, with where and when they were taken.">
   <link rel="stylesheet" href="css/style.css">
 </head>
-<body class="theme-photo">
+<body class="ink-photo">
   <header class="site-header">
-    <a class="logo" href="/">Karthik<span>.</span></a>
+    <a class="logo" href="/">Karthik Varma<span>.</span></a>
     <nav aria-label="Main">
-      <a href="/">Home</a>
       <a href="/work">Work</a>
       <a href="/photography" aria-current="page">Photography</a>
       <a href="/about">About</a>
     </nav>
   </header>
 
-  <main>
-    <h1 class="page-title">Karthik's <span class="gradient">Photography</span></h1>
-    <p class="lead">Places I've been and moments I've caught. Click any photo to see it full size.</p>
-    <p class="muted" id="count" aria-live="polite"></p>
+  <main class="wide">
+    <div class="narrow">
+      <h1>Photography</h1>
+      <p>Places I've been and moments I've caught. Click any photo to see it full size.</p>
+      <p class="meta" id="count" aria-live="polite"></p>
+      <p class="empty" id="empty" hidden>No photos yet. The first ones are on their way.</p>
+    </div>
     <div class="gallery" id="gallery"></div>
-    <p class="empty" id="empty" hidden>No photos yet. The first ones are on their way.</p>
   </main>
 
   <footer class="site-footer">
-    © <span id="year"></span> Karthik Varma Pusapati · <a href="https://github.com/karthikvarma7227">GitHub</a>
+    © <span id="year"></span> Karthik Varma Pusapati
   </footer>
 
   <dialog class="lightbox" id="lightbox" aria-label="Photo">
