@@ -187,10 +187,9 @@ dialog.lightbox .close { position: fixed; top: 1rem; right: 1rem; width: 2.6rem;
 /* Buttons lean toward the mouse */
 .pill { transition: background .2s, color .2s, border-color .2s, translate .35s var(--ease); }
 
-/* Desktop cursor: a circle that follows the mouse and swells over anything clickable */
-.cursor { position: fixed; z-index: 100; top: 0; left: 0; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: #fff; mix-blend-mode: difference; pointer-events: none; transition: scale .3s var(--ease), opacity .3s; }
-.cursor.big { scale: 3.6; }
-.cursor.gone { opacity: 0; }
+/* Desktop only: the normal pointer stays; over a photo a small "View" tag rides beside it */
+.view-tag { position: fixed; z-index: 100; top: 0; left: 0; pointer-events: none; padding: 7px 14px; border-radius: 999px; background: #fff; color: var(--ink); font-size: 13px; font-weight: 500; box-shadow: 0 6px 20px #0000002e; opacity: 0; transform: translate(16px, 16px) scale(.6); transition: opacity .2s, transform .3s var(--ease); }
+.view-tag.on { opacity: 1; transform: translate(16px, 16px) scale(1); }
 
 @media (max-width: 800px) {
   .page-hero.split .wrap, .split-sec { grid-template-columns: 1fr; }

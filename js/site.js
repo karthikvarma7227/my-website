@@ -102,26 +102,19 @@ const onScroll = () => {
 addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
 onScroll();
 
-// Mouse only: photos tilt toward the pointer, buttons lean toward it, and a circle follows it
+// Mouse only: photos tilt toward the pointer and show a "View" tag beside it, and buttons lean toward it
 if (mouse && !calm) {
   const TILT = '.strip .frame, .photo button, .page-hero figure';
   let tilted = null, pulled = null;
-  const cursor = Object.assign(document.createElement('div'), { className: 'cursor gone' });
-  cursor.setAttribute('aria-hidden', 'true');
-  document.body.append(cursor);
-  let cx = 0, cy = 0, tx = 0, ty = 0;
-  (function follow() {
-    cx += (tx - cx) * .2; cy += (ty - cy) * .2;
-    cursor.style.translate = `${cx}px ${cy}px`;
-    requestAnimationFrame(follow);
-  })();
-  document.addEventListener('pointerleave', () => cursor.classList.add('gone'));
+  const tag = Object.assign(document.createElement('div'), { className: 'view-tag', textContent: 'View' });
+  tag.setAttribute('aria-hidden', 'true');
+  document.body.append(tag);
+  document.addEventListener('pointerleave', () => tag.classList.remove('on'));
 
   document.addEventListener('pointermove', e => {
     if (e.pointerType !== 'mouse') return;
-    tx = e.clientX; ty = e.clientY;
-    cursor.classList.remove('gone');
-    cursor.classList.toggle('big', !!e.target.closest('a, button, select, input, label, [role="button"]'));
+    tag.style.translate = `${e.clientX}px ${e.clientY}px`;
+    tag.classList.toggle('on', !!e.target.closest('.strip .frame, .photo button'));
 
     const t = e.target.closest(TILT);
     if (tilted && tilted !== t) tilted.style.transform = '';
