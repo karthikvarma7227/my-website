@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Effects test</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 2rem; }
+    .pass { color: #0a7d32; } .fail { color: #c0162c; font-weight: 600; }
+    iframe { width: 1280px; height: 800px; border: 1px solid #ccc; margin-top: 1rem; }
+  </style>
+</head>
+<body>
+  <!-- Tests the four effects on the real pages: Home (dust headline, glass carousel), Work (laptop), About (globe).
+       Written before the effects exist, so it fails until they are built. Serve the site folder and open this page. -->
+  <h1>Effects test</h1>
+  <p id="summary">Running…</p>
+  <ol id="results"></ol>
+  <iframe id="frame" title="Page under test"></iframe>
+  <script>
+    const results = document.getElementById('results');
+    let failures = 0;
+    function check(name, ok, detail = '') {
+      const li = document.createElement('li');
+      li.className = ok ? 'pass' : 'fail';
+      li.textContent = (ok ? 'PASS ' : 'FAIL ') + name + (ok || detail === '' ? '' : ' — got: ' + JSON.stringify(detail));
+      results.append(li);
+      if (!ok) failures++;
+    }
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    async function until(fn, ms = 6000) { const end = Date.now() + ms; while (Date.now() < end) { try { if (fn()) return true; } catch {} await wait(40); } return false; }
+    const frame = document.getElementById('frame');
+    async function load(url, width = 1280, height = 800) {
+      frame.style.width = width + 'px';
+      frame.style.height = height + 'px';
+      frame.src = url + (url.includes('?') ? '&' : '?') + 't=' + Date.now();
+      await new Promise(r => frame.onload = r);
+      const w = frame.contentWindow, d = frame.contentDocument;
+      d.documentElement.style.scrollBehavior = 'auto';
+      // Finish entrance animations so measurements see the settled page
+      await wait(300);
+      d.getAnimations().forEach(a => { if (a.effect?.getComputedTiming().iterations !== Infinity) a.finish(); });
+      return [w, d];
+    }
+    // Scroll the page and give the scroll handler a couple of frames
+    async function scrollTo(w, y) { w.scrollTo(0, y); w.dispatchEvent(new Event('scroll')); await wait(120); }
+    const painted = c => { // any non-transparent pixel on a canvas
+      const data = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+      for (let i = 3; i < data.length; i += 4 * 7) if (data[i]) return true;
+      return false;
+    };
+    const fits = async (page, widths) => {
+      for (const width of widths) {
+        const [, d] = await load(page, width, width < 700 ? 812 : 1024);
+        check(`${page.slice(3)} fits ${width}px`, d.documentElement.scrollWidth <= width, d.documentElement.scrollWidth);
+      }
+    };
+
+    async function run() {
+      const nps = await (await fetch('../nps.json', { cache: 'no-store' })).json();
+      try {
+        // ---- Home: the name blows into dust as you scroll away ----
+        let [w, d] = await load('../index.html');
+        const h1 = d.querySelector('.hero h1'), dust = d.getElementById('dust');
+        check('home: name stays a real heading for screen readers', h1.getAttribute('aria-label') === 'Karthik Varma Pusapati', h1.getAttribute('aria-label'));
+        check('home: dust canvas is hidden from screen readers', dust?.getAttribute('aria-hidden') === 'true');
+        check('home: at the top the name shows, no dust', w.getComputedStyle(h1).opacity === '1' && (!dust || !painted(dust)), w.getComputedStyle(h1).opacity);
+        await scrollTo(w, w.innerHeight * .4);
+        check('home: scrolling turns the name into dust', !!dust && painted(dust) && +w.getComputedStyle(h1).opacity < .1, w.getComputedStyle(h1).opacity);
+        await scrollTo(w, 0);
+        check('home: scrolling back brings the name back', w.getComputedStyle(h1).opacity === '1');
+
+        // ---- Home: park photos in a glass carousel ----
+        const strip = d.getElementById('strip');
+        await until(() => strip.querySelectorAll('figure').length === 6);
+        const prev = d.querySelector('.car-prev'), next = d.querySelector('.car-next');
+        check('carousel: snaps photo by photo', strip.classList.contains('carousel') && /x/.test(w.getComputedStyle(strip).scrollSnapType), w.getComputedStyle(strip).scrollSnapType);
+        check('carousel: arrow buttons are labeled', !!prev && !!next && prev.getAttribute('aria-label') && next.getAttribute('aria-label'));
+        const glass = next && (w.getComputedStyle(next).backdropFilter || w.getComputedStyle(next).webkitBackdropFilter || '');
+        check('carousel: buttons are frosted glass', /blur/.test(glass), glass);
+        check('carousel: back is off at the start', prev?.disabled === true);
+        const x0 = strip.scrollLeft, step = strip.querySelector('figure').getBoundingClientRect().width;
+        next?.click();
+        await until(() => strip.scrollLeft > x0 + step * .5, 2000);
+        check('carousel: next moves one photo', strip.scrollLeft > x0 + step * .5 && strip.scrollLeft < x0 + step * 2.5, [x0, strip.scrollLeft, step]);
+        await until(() => prev && !prev.disabled, 1000);
+        check('carousel: back turns on after moving', prev?.disabled === false);
+        await fits('../index.html', [320, 375]);
+
+        // ---- Work: a laptop opens and zooms into the impact numbers ----
+        [w, d] = await load('../work.html', 375, 812);
+        const lap = d.querySelector('.laptop'), lid = lap?.querySelector('.lid'), screen = lap?.querySelector('.screen');
+        check('work: laptop section with lid and screen', !!lap && !!lid && !!screen);
+        check('work: the impact numbers live on the screen', screen?.querySelectorAll('.numbers > div').length === 4, screen?.querySelectorAll('.numbers > div').length);
+        check('work: no brand names on the laptop', !/macbook|apple/i.test(lap?.textContent || ''));
+        if (lap) {
+          await scrollTo(w, lap.offsetTop - w.innerHeight);
+          const closed = w.getComputedStyle(lid).transform;
+          await scrollTo(w, lap.offsetTop + lap.offsetHeight - w.innerHeight);
+          const open = w.getComputedStyle(lid).transform, r = screen.getBoundingClientRect();
+          check('work: lid starts closed and ends open', closed !== open && (open === 'none' || /^matrix\(/.test(open) || open.startsWith('matrix3d(1, 0, 0, 0, 0, 1,')), [closed, open]);
+          check('work: screen fills the view once open', r.width >= w.innerWidth * .9 && r.left > -2, [r.left, r.width, w.innerWidth]);
+        }
+        await fits('../work.html', [320, 375, 768]);
+
+        // ---- About: a dotted globe you can spin ----
+        [w, d] = await load('../about.html');
+        const globe = d.getElementById('globe');
+        check('about: globe canvas, hidden from screen readers', globe?.getAttribute('aria-hidden') === 'true');
+        await until(() => globe && painted(globe), 4000);
+        check('about: globe draws', !!globe && painted(globe));
+        check('about: one pin per visited park plus my 3 places', globe?.dataset.pins === String(nps.visited.length + 3), globe?.dataset.pins);
+        const places = d.querySelectorAll('#places li');
+        check('about: places also listed as text', places.length >= 4, places.length);
+        if (globe) {
+          globe.scrollIntoView();
+          const r = globe.getBoundingClientRect(), yaw0 = +globe.dataset.yaw;
+          const at = (type, x) => globe.dispatchEvent(new w.PointerEvent(type, { bubbles: true, pointerId: 1, isPrimary: true, clientX: x, clientY: r.top + r.height / 2 }));
+          at('pointerdown', r.left + r.width * .3); at('pointermove', r.left + r.width * .5); at('pointermove', r.left + r.width * .7); at('pointerup', r.left + r.width * .7);
+          await wait(100);
+          check('about: dragging spins the globe', Math.abs(+globe.dataset.yaw - yaw0) > .3, [yaw0, globe.dataset.yaw]);
+          check('about: globe lets the page scroll on phones', ['pan-y', 'pan-y pinch-zoom'].includes(w.getComputedStyle(globe).touchAction), w.getComputedStyle(globe).touchAction);
+        }
+        await fits('../about.html', [320, 375, 768]);
+      } catch (e) {
+        check('test ran without crashing', false, e.message + ' ' + (e.stack || '').split('\n')[1]);
+      }
+      const s = document.getElementById('summary');
+      s.textContent = failures ? `${failures} check(s) failed` : `All ${results.children.length} checks passed`;
+      s.className = failures ? 'fail' : 'pass';
+    }
+    run();
+  </script>
+</body>
+</html>

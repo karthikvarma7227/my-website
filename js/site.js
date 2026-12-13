@@ -83,12 +83,104 @@ document.querySelectorAll('.statement').forEach(st => {
   light();
 });
 
+// The big title on a photo blows away as dust while you scroll off it, and comes back when you scroll up.
+// The real heading stays for screen readers; the dust is drawn from its letters (the .c spans made above).
+const dustTitle = !calm && document.querySelector('.hero h1');
+let dust = null;
+if (dustTitle && dustTitle.querySelector('.c')) {
+  const hero = dustTitle.closest('.hero');
+  const cv = Object.assign(document.createElement('canvas'), { id: 'dust' });
+  cv.setAttribute('aria-hidden', 'true');
+  hero.append(cv);
+  const ctx = cv.getContext('2d');
+  let parts = null, dpr = 1, y0 = 0, dot = 2;
+  const sample = y => {
+    const box = hero.getBoundingClientRect(), t = dustTitle.getBoundingClientRect();
+    dpr = Math.min(2, devicePixelRatio || 1);
+    cv.width = box.width * dpr; cv.height = box.height * dpr;
+    const cs = getComputedStyle(dustTitle), size = parseFloat(cs.fontSize);
+    const off = document.createElement('canvas').getContext('2d');
+    off.canvas.width = cv.width; off.canvas.height = cv.height;
+    off.scale(dpr, dpr);
+    off.font = `${cs.fontWeight} ${size}px ${cs.fontFamily}`;
+    off.fillStyle = '#fff';
+    const m = off.measureText('Kg'), asc = m.fontBoundingBoxAscent || size * .8, desc = m.fontBoundingBoxDescent || size * .2;
+    for (const c of dustTitle.querySelectorAll('.c')) {
+      const r = c.getBoundingClientRect();
+      off.fillText(c.textContent, r.left - box.left, r.top - box.top + (r.height - asc - desc) / 2 + asc);
+    }
+    // Read only the title's area, one pixel in every `step`
+    const bx = Math.max(0, Math.floor((t.left - box.left - size * .2) * dpr)), by = Math.max(0, Math.floor((t.top - box.top - size * .3) * dpr));
+    const bw = Math.min(cv.width - bx, Math.ceil((t.width + size * .4) * dpr)), bh = Math.min(cv.height - by, Math.ceil((t.height + size * .6) * dpr));
+    const step = Math.round(Math.max(2, size / 40) * dpr), px = off.getImageData(bx, by, bw, bh).data;
+    dot = step / dpr;
+    parts = [];
+    for (let yy = 0; yy < bh; yy += step) for (let xx = 0; xx < bw; xx += step) {
+      if (px[(yy * bw + xx) * 4 + 3] < 128) continue;
+      const x = (bx + xx) / dpr;
+      parts.push({ x, y: (by + yy) / dpr, d: x / (box.width || 1) * .45 + Math.random() * .1,
+        vx: 60 + Math.random() * 160, vy: -(40 + Math.random() * 120), ph: Math.random() * 6 });
+    }
+    y0 = y;
+  };
+  addEventListener('resize', () => { parts = null; });
+  dust = (y, vh) => {
+    const p = Math.min(1, Math.max(0, y / (vh * .8)));
+    if (!p || p === 1) { // fully there, or fully blown away
+      dustTitle.style.opacity = p ? 0 : '';
+      if (parts) ctx.clearRect(0, 0, cv.width, cv.height);
+      return;
+    }
+    if (!parts) sample(y);
+    dustTitle.style.opacity = Math.max(0, 1 - p * 6);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, cv.width / dpr, cv.height / dpr);
+    ctx.fillStyle = '#fff';
+    const shift = (y - y0) * .18, show = Math.min(1, p * 6); // the title's own drift, and the hand-over from heading to dust
+    for (const q of parts) {
+      const t = Math.min(1, Math.max(0, (p - q.d) / .45)), a = (1 - t) * show;
+      if (a < .02) continue;
+      ctx.globalAlpha = a;
+      ctx.fillRect(q.x + q.vx * t * t + Math.sin(t * 5 + q.ph) * 8 * t, q.y + shift + q.vy * t * t, dot, dot);
+    }
+    ctx.globalAlpha = 1;
+  };
+}
+
+// Photo rows become a carousel: frosted-glass arrows (shown where there's a mouse) move one photo at a time
+document.querySelectorAll('.strip').forEach(strip => {
+  strip.classList.add('carousel');
+  const car = Object.assign(document.createElement('div'), { className: 'car' });
+  strip.before(car);
+  car.append(strip);
+  const button = (cls, label, dir, text) => {
+    const b = Object.assign(document.createElement('button'), { type: 'button', className: 'glass ' + cls, textContent: text });
+    b.setAttribute('aria-label', label);
+    b.addEventListener('click', () => {
+      const f = strip.querySelector('figure');
+      const by = f ? f.getBoundingClientRect().width + (parseFloat(getComputedStyle(strip).columnGap) || 0) : strip.clientWidth;
+      strip.scrollBy({ left: dir * by, behavior: calm ? 'auto' : 'smooth' });
+    });
+    car.append(b);
+    return b;
+  };
+  const prev = button('car-prev', 'Previous photos', -1, '‹'), next = button('car-next', 'Next photos', 1, '›');
+  const update = () => {
+    prev.disabled = strip.scrollLeft < 4;
+    next.disabled = strip.scrollLeft > strip.scrollWidth - strip.clientWidth - 4;
+  };
+  strip.addEventListener('scroll', update, { passive: true });
+  addEventListener('resize', update);
+  new MutationObserver(update).observe(strip, { childList: true }); // Home fills the row after loading nps.json
+  update();
+});
+
 // Pinned menu (dark glass after the top, hidden while scrolling down) and scroll drift on the top photo/title
 const bar = document.querySelector('.bar');
 const heroImg = document.querySelector('.hero > img');
 const drift = document.querySelector('.hero .txt, .page-hero .wrap');
 // Big photo sections that grow to full width as you scroll through them (CSS reads --s, 0 to 1)
-const features = calm ? [] : [...document.querySelectorAll('.feature')];
+const features = calm ? [] : [...document.querySelectorAll('.feature, .laptop')];
 bar.classList.add('fixed');
 let lastY = scrollY, ticking = false;
 const onScroll = () => {
@@ -101,6 +193,7 @@ const onScroll = () => {
     const r = f.getBoundingClientRect();
     f.style.setProperty('--s', Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - vh))).toFixed(3));
   });
+  if (dust && y < vh * 1.6) dust(y, vh);
   if (calm || y > vh * 1.2) return;
   if (heroImg) heroImg.style.translate = `0 ${y * .35}px`;
   if (drift) { drift.style.translate = `0 ${y * .18}px`; drift.style.opacity = Math.max(0, 1 - y / (vh * .7)); }

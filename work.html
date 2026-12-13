@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=10">
+  <link rel="stylesheet" href="css/style.css?v=11">
 </head>
 <body>
   <header class="hero page">
@@ -30,7 +30,8 @@
     </div>
   </header>
 
-  <main class="wrap">
+  <main>
+   <div class="wrap">
     <section class="split-sec in" aria-labelledby="current">
       <div>
         <p class="label">Now</p>
@@ -51,16 +52,29 @@
       </div>
     </section>
 
-    <section>
-      <p class="label">Impact</p>
-      <div class="numbers in">
-        <div><strong>9+ yrs</strong><span>in banking and lending systems</span></div>
-        <div><strong>~40%</strong><span>less manual reconciliation and reporting effort</span></div>
-        <div><strong>50%+</strong><span>faster reporting with automated Power BI dashboards</span></div>
-        <div><strong>45%</strong><span>less manual effort on quarterly FDIC reporting</span></div>
+   </div>
+
+    <!-- A laptop that opens as you scroll, then zooms until its screen fills the view (js/site.js sets --s from 0 to 1) -->
+    <section class="laptop" aria-labelledby="impact">
+      <div class="stage">
+        <div class="device">
+          <div class="lid">
+            <div class="screen">
+              <p class="label" id="impact">Impact</p>
+              <div class="numbers in">
+                <div><strong>9+ yrs</strong><span>in banking and lending systems</span></div>
+                <div><strong>~40%</strong><span>less manual reconciliation and reporting effort</span></div>
+                <div><strong>50%+</strong><span>faster reporting with automated Power BI dashboards</span></div>
+                <div><strong>45%</strong><span>less manual effort on quarterly FDIC reporting</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="base"></div>
+        </div>
       </div>
     </section>
 
+   <div class="wrap">
     <section id="before">
       <p class="label">Before Longbridge</p>
       <div class="jobs in">
@@ -106,7 +120,8 @@
     </div>
 
     <footer><span>© <span id="year"></span> Karthik Varma Pusapati</span><span>Dallas, TX</span></footer>
+   </div>
   </main>
-  <script src="js/site.js?v=10"></script>
+  <script src="js/site.js?v=11"></script>
 </body>
 </html>
