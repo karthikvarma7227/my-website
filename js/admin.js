@@ -8,8 +8,8 @@ const API = WORKER + '/gh';
 const IMG = LOCAL ? '' : `https://raw.githubusercontent.com/${OWNER}/${REPO}/${BRANCH}/`;
 const PAGE_PHOTOS = [
   { page: 'home', path: 'images/home.jpg', name: 'Home', tip: 'Full screen behind your name. A bigger photo looks sharper.' },
-  { page: 'work', path: 'images/work.jpg', name: 'Work', tip: 'Beside the title. Portrait (taller than wide) works best.' },
-  { page: 'about', path: 'images/about.jpg', name: 'About', tip: 'Beside the title. Portrait (taller than wide) works best.' }
+  { page: 'work', path: 'images/work.jpg', name: 'Work', tip: 'Fills the top of the page behind the title. Stand right of center; the title sits bottom left.' },
+  { page: 'about', path: 'images/about.jpg', name: 'About', tip: 'Fills the top of the page behind the title. Stand right of center; the title sits bottom left.' }
 ];
 const { fullName } = NPSModel;
 let session = localStorage.getItem('admin_session');

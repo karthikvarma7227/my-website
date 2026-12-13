@@ -8,18 +8,22 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=9">
+  <link rel="stylesheet" href="css/style.css?v=10">
 </head>
 <body>
-  <header class="page-hero lift">
+  <header class="hero page">
+    <!-- The newest post fills the top of the page (set below from posts.json) -->
+    <img id="cover" alt="" hidden>
     <div class="bar">
       <a href="/" class="logo">Karthik<span> Varma</span></a>
       <nav aria-label="Main"><a href="/work">Work</a><a href="/nps">NPS</a><a href="/photography" aria-current="page">Photography</a><a href="/about">About</a></nav>
     </div>
-    <div class="wrap">
+    <div class="txt">
       <h1 class="rise">Photography</h1>
-      <p class="sub rise d1">Places I've been and moments I've caught. Tap any photo to see it full size.</p>
-      <p class="count rise d2" id="count" aria-live="polite"></p>
+      <div class="sub rise d1">
+        <p>Places I've been and moments I've caught. Tap any photo to see it full size.</p>
+        <button class="pill" type="button" id="view" hidden>View this photo</button>
+      </div>
     </div>
   </header>
 
@@ -38,15 +42,22 @@
     <div class="info"><p class="cap"></p><p class="meta"></p></div>
   </dialog>
 
-  <script src="js/site.js?v=9"></script>
-  <script src="js/photos.js?v=9"></script>
+  <script src="js/site.js?v=10"></script>
+  <script src="js/photos.js?v=10"></script>
   <script>
     const open = setupLightbox();
     const empty = document.getElementById('empty');
     loadPosts().then(posts => {
       if (!posts.length) { empty.hidden = false; return; }
-      document.getElementById('count').textContent = posts.length + (posts.length === 1 ? ' photo' : ' photos');
-      document.getElementById('gallery').append(...posts.map((p, i) => photoCard(p, () => open(posts, i))));
+      // The newest photo is the cover; the rest fill the grid, and the viewer moves through all of them
+      const cover = document.getElementById('cover'), view = document.getElementById('view');
+      cover.onload = () => cover.hidden = false;
+      cover.alt = posts[0].caption || 'Photo';
+      cover.src = posts[0].image;
+      view.hidden = false;
+      view.onclick = () => open(posts, 0);
+      document.getElementById('gallery').append(...posts.slice(1).map((p, i) => photoCard(p, () => open(posts, i + 1))));
+      if (posts.length === 1) { empty.textContent = 'More photos on the way.'; empty.hidden = false; }
     }).catch(() => {
       empty.textContent = "Couldn't load the photos right now. Please refresh in a moment.";
       empty.hidden = false;

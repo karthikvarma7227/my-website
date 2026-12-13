@@ -8,12 +8,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=9">
+  <link rel="stylesheet" href="css/style.css?v=10">
 </head>
 <body>
   <header class="hero">
     <!-- Replace from the admin page: Page photos → Home -->
-    <img src="images/home.jpg" alt="Karthik on a ferry with the New York City skyline behind him" width="768" height="1024">
+    <img src="images/home.jpg" alt="Karthik on a ferry with the New York City skyline behind him" width="768" height="1024" fetchpriority="high">
     <div class="bar">
       <a href="/" class="logo">Karthik<span> Varma</span></a>
       <nav aria-label="Main"><a href="/work">Work</a><a href="/nps">NPS</a><a href="/photography">Photography</a><a href="/about">About</a></nav>
@@ -37,9 +37,9 @@
       <div class="head-row"><p class="label">National parks</p><a href="/nps" id="np-count">See the map →</a></div>
       <!-- Filled from nps.json; these three stay if it fails to load -->
       <div class="strip in" id="strip" data-wait>
-        <figure><a href="/nps"><div class="frame"><img src="images/about.jpg" alt="Karthik at Crater Lake National Park" style="object-position: 70% 50%"></div></a><figcaption><b>Crater Lake</b><span>Oregon</span></figcaption></figure>
-        <figure><a href="/nps"><div class="frame"><img src="images/parks/rocky-mountain.jpg" alt="Dream Lake in Rocky Mountain National Park"></div></a><figcaption><b>Dream Lake</b><span>Rocky Mountain National Park</span></figcaption></figure>
-        <figure><a href="/nps"><div class="frame"><img src="images/parks/arches.jpg" alt="Delicate Arch with the moon above it"></div></a><figcaption><b>Delicate Arch</b><span>Arches National Park</span></figcaption></figure>
+        <figure><a href="/nps"><div class="frame"><img loading="lazy" decoding="async" src="images/about.jpg" alt="Karthik at Crater Lake National Park" style="object-position: 70% 50%"></div></a><figcaption><b>Crater Lake</b><span>Oregon</span></figcaption></figure>
+        <figure><a href="/nps"><div class="frame"><img loading="lazy" decoding="async" src="images/parks/rocky-mountain.jpg" alt="Dream Lake in Rocky Mountain National Park"></div></a><figcaption><b>Dream Lake</b><span>Rocky Mountain National Park</span></figcaption></figure>
+        <figure><a href="/nps"><div class="frame"><img loading="lazy" decoding="async" src="images/parks/arches.jpg" alt="Delicate Arch with the moon above it"></div></a><figcaption><b>Delicate Arch</b><span>Arches National Park</span></figcaption></figure>
       </div>
     </section>
 
@@ -66,9 +66,9 @@
     <footer><span>© <span id="year"></span> Karthik Varma Pusapati</span><span>Dallas, TX</span></footer>
   </main>
 
-  <script src="js/site.js?v=9"></script>
-  <script src="js/parks.js?v=9"></script>
-  <script src="js/nps-model.js?v=9"></script>
+  <script src="js/site.js?v=10"></script>
+  <script src="js/parks.js?v=10"></script>
+  <script src="js/nps-model.js?v=10"></script>
   <script>
     // The six newest park albums, with their main photos
     fetch('nps.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(data => {

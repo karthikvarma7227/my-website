@@ -41,17 +41,23 @@ img { display: block; max-width: 100%; }
 
 /* Home: full-screen photo with the name over it */
 .hero { position: relative; height: 100svh; min-height: 560px; color: #fff; overflow: hidden; background: var(--ink); }
-.hero > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 65%; transform: scale(1.1); animation: zoom 2.4s var(--ease) forwards; }
+.hero > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--pos, 50% 65%); transform: scale(1.1); animation: zoom 2.4s var(--ease) forwards; }
 .hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, #00000066 0%, transparent 25%, transparent 45%, #000000bb 100%); }
 .hero .txt { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; padding: 0 var(--pad) clamp(28px, 6vh, 64px); }
 .hero h1 { font-size: clamp(38px, 11vw, 168px); font-weight: 700; letter-spacing: -.035em; line-height: .9; margin: 0; }
 .hero h1 > span { display: block; }
 .hero .sub { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 16px; margin-top: 22px; }
 .hero .sub p { margin: 0; font-size: clamp(16px, 1.6vw, 19px); max-width: 38ch; opacity: .92; }
+/* Work, About, Photography: the same photo header, a little shorter so the page below peeks in */
+.hero.page { height: 88svh; min-height: 540px; }
+/* Wide screens: the title sits over the left of the photo, so shade that side too */
+@media (min-aspect-ratio: 1 / 1) { .hero.page::after { background: linear-gradient(90deg, #000000d9, #00000099 40%, transparent 72%), linear-gradient(180deg, #00000066 0%, transparent 25%, transparent 45%, #000000bb 100%); } }
+.hero .pill:not(.solid) { background: #ffffff1f; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+button.pill { font: inherit; font-size: 15px; font-weight: 500; cursor: pointer; }
 .scroll { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; opacity: .8; }
 @keyframes zoom { to { transform: scale(1); } }
 
-/* Other pages: an ink band with a big title, optionally with a photo beside it */
+/* NPS and admin: an ink band with a big title */
 .page-hero { position: relative; background: var(--ink); color: #fff; padding: calc(110px + env(safe-area-inset-top)) 0 clamp(48px, 8vw, 96px); overflow: hidden; }
 .page-hero h1 { font-size: clamp(56px, 12.5vw, 172px); font-weight: 700; letter-spacing: -.04em; line-height: .88; margin: 0; }
 .page-hero .sub { margin: 26px 0 0; max-width: 44ch; font-size: clamp(17px, 1.7vw, 20px); color: #ffffffcc; }
@@ -61,9 +67,6 @@ img { display: block; max-width: 100%; }
 .page-hero .wrap { position: relative; }
 @keyframes glow { to { transform: translate(-12%, 18%) scale(1.15); } }
 .grad { background: linear-gradient(90deg, #2997ff, #a259ff 55%, #ff6482); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.page-hero.split .wrap { display: grid; grid-template-columns: 1.1fr .9fr; gap: clamp(28px, 5vw, 72px); align-items: end; }
-.page-hero figure { margin: 0; aspect-ratio: 4 / 5; border-radius: 18px; overflow: hidden; }
-.page-hero figure img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.08); animation: zoom 2s var(--ease) forwards; }
 
 /* Entrance for the big type */
 .rise { opacity: 0; transform: translateY(30px); animation: up 1s var(--ease) forwards; }
@@ -145,11 +148,7 @@ footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12
 .photo figcaption { margin-top: 10px; }
 .photo .cap { margin: 0; font-weight: 500; }
 .meta { margin: 2px 0 0; color: var(--soft); font-size: 14px; }
-/* Photography: the photos rise into the dark band so they read as one block with the title */
-.page-hero.lift { padding-bottom: clamp(120px, 16vw, 190px); }
-.page-hero.lift + main > section:has(.photo) { padding-top: 0; margin-top: calc(-1 * clamp(90px, 12vw, 150px)); position: relative; }
 .empty { padding: 24px 0; color: var(--soft); font-size: 19px; }
-.count { color: #ffffff99; font-size: 15px; margin: 18px 0 0; }
 
 dialog.lightbox { border: 0; padding: 0; background: transparent; color: #fff; max-width: min(1100px, 94vw); max-height: 94vh; }
 dialog.lightbox::backdrop { background: #000000f5; -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); }
@@ -242,14 +241,15 @@ dialog.lightbox p:empty { display: none; }
 .feature .stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
 .feature figure { position: absolute; inset: 0; margin: 0; background: #e8e8ed;
   clip-path: inset(calc((1 - var(--s)) * var(--iy, 9%)) calc((1 - var(--s)) * var(--ix, 31%)) round calc((1 - var(--s)) * 28px)); }
-.feature img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 52%; transform: scale(calc(1.12 - var(--s) * .12)); }
+.feature img { width: 100%; height: 100%; object-fit: cover; object-position: 56% 48%; transform: scale(calc(1.12 - var(--s) * .12)); }
+/* Very wide screens show a thin band of the photo: lift it so my head stays in frame */
+@media (min-aspect-ratio: 2 / 1) { .feature img { object-position: 56% 42%; } }
 .feature figure::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 45%, #000000a6); opacity: var(--s); }
-.feature .lead { position: absolute; z-index: 1; left: 0; right: 0; top: max(3svh, 12px); margin: 0; padding: 0 var(--pad); text-align: center; font-size: clamp(22px, 3vw, 40px); font-weight: 700; letter-spacing: -.03em; color: var(--ink); opacity: calc(1 - var(--s) * 3); }
 .feature .copy { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; padding: 0 var(--pad) clamp(32px, 8svh, 88px); max-width: 1200px; margin: 0 auto; color: #fff; opacity: calc(var(--s) * 3 - 2); transform: translateY(calc((1 - var(--s)) * 40px)); }
 .feature h2 { font-size: clamp(44px, 8vw, 120px); font-weight: 700; letter-spacing: -.04em; line-height: .95; margin: 0 0 18px; }
 .feature .copy p { margin: 0; max-width: 34ch; font-size: clamp(17px, 1.7vw, 21px); color: #ffffffd9; }
-@media (max-width: 800px) { .feature { --ix: 7%; --iy: 11%; height: 200svh; } .feature .lead { top: auto; bottom: max(2svh, 8px); font-size: 20px; } }
-@media (prefers-reduced-motion: reduce) { .feature { height: auto; } .feature .stage { position: relative; } .feature .lead { display: none; } }
+@media (max-width: 800px) { .feature { --ix: 7%; --iy: 11%; height: 200svh; } }
+@media (prefers-reduced-motion: reduce) { .feature { height: auto; } .feature .stage { position: relative; } }
 
 button.link { border: 0; background: none; padding: 0; margin: 0 0 22px; font: 500 15px/1.4 inherit; font-family: inherit; color: var(--ink); border-bottom: 1px solid currentColor; cursor: pointer; }
 
@@ -266,9 +266,9 @@ button.link { border: 0; background: none; padding: 0; margin: 0 0 22px; font: 5
 .c { display: inline-block; opacity: 0; transform: translateY(.45em) rotate(6deg); animation: up .9s var(--ease) forwards; animation-delay: var(--d); }
 
 /* Photos tilt and catch light under the mouse, and press in on touch */
-.strip .frame, .photo button, .page-hero figure { position: relative; transition: transform .45s var(--ease); }
-.strip .frame::after, .photo button::after, .page-hero figure::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .4s; background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), #ffffff38, transparent 55%); }
-.strip .frame:hover::after, .photo button:hover::after, .page-hero figure:hover::after { opacity: 1; }
+.strip .frame, .photo button { position: relative; transition: transform .45s var(--ease); }
+.strip .frame::after, .photo button::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .4s; background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), #ffffff38, transparent 55%); }
+.strip .frame:hover::after, .photo button:hover::after { opacity: 1; }
 .strip .frame:active, .photo button:active { transform: scale(.97); }
 
 /* Buttons lean toward the mouse */
@@ -279,13 +279,7 @@ button.link { border: 0; background: none; padding: 0; margin: 0 0 22px; font: 5
 .view-tag.on { opacity: 1; transform: translate(16px, 16px) scale(1); }
 
 @media (max-width: 800px) {
-  .page-hero.split .wrap, .split-sec { grid-template-columns: 1fr; }
-  /* Phones: the About photo runs full width at the top and the title sits on its lower edge, like Home */
-  .page-hero.split { padding-top: 0; }
-  .page-hero.split .wrap { display: flex; flex-direction: column; }
-  .page-hero.split figure { order: -1; margin: 0 calc(-1 * var(--pad)); aspect-ratio: 4 / 5; max-height: 80svh; border-radius: 0; }
-  .page-hero.split figure::after { opacity: 1; background: linear-gradient(180deg, #00000066, transparent 28%, transparent 55%, var(--ink)); }
-  .page-hero.split .wrap > div { position: relative; z-index: 1; margin-top: -30vw; }
+  .split-sec { grid-template-columns: 1fr; }
   .numbers { grid-template-columns: repeat(2, 1fr); }
   .job { grid-template-columns: 1fr auto; }
   .job > p:not(.d) { grid-column: 1 / -1; grid-row: 2; }

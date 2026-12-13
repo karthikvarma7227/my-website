@@ -110,7 +110,7 @@ onScroll();
 
 // Mouse only: photos tilt toward the pointer and show a "View" tag beside it, and buttons lean toward it
 if (mouse && !calm) {
-  const TILT = '.strip .frame, .photo button, .page-hero figure';
+  const TILT = '.strip .frame, .photo button';
   let tilted = null, pulled = null;
   const tag = Object.assign(document.createElement('div'), { className: 'view-tag', textContent: 'View' });
   tag.setAttribute('aria-hidden', 'true');

@@ -118,13 +118,17 @@
         // ---- Photography ----
         const posts = await (await fetch('../posts.json', { cache: 'no-store' })).json();
         [w, d] = await load('../photography.html');
-        await until(() => d.querySelectorAll('#gallery .photo').length === posts.length && posts.length);
-        check('photography shows the posts', d.querySelectorAll('#gallery .photo').length === posts.length && posts.length > 0, posts.length);
-        d.querySelector('#gallery .photo button').click();
-        check('photography lightbox opens', d.getElementById('lightbox').open && d.querySelector('#lightbox .cap').textContent === posts[0].caption);
-        for (const page of ['../work.html', '../about.html']) {
-          [w, d] = await load(page, 375);
-          check(`${page.slice(3)} fits 375px`, d.documentElement.scrollWidth <= 375, d.documentElement.scrollWidth);
+        await until(() => !d.getElementById('cover').hidden);
+        check('photography cover is the newest post', d.getElementById('cover').getAttribute('src') === posts[0].image && !d.getElementById('cover').hidden);
+        check('photography grid shows the rest', d.querySelectorAll('#gallery .photo').length === posts.length - 1, posts.length);
+        check('photography says more are coming when there is one post', d.getElementById('empty').hidden === posts.length > 1);
+        d.getElementById('view').click();
+        check('photography cover opens in the viewer', d.getElementById('lightbox').open && d.querySelector('#lightbox .cap').textContent === posts[0].caption);
+        for (const page of ['../work.html', '../about.html', '../photography.html']) for (const width of [320, 375, 768]) {
+          [w, d] = await load(page, width);
+          check(`${page.slice(3)} fits ${width}px`, d.documentElement.scrollWidth <= width, d.documentElement.scrollWidth);
+          const h = d.querySelector('.hero.page'), img = h && h.querySelector('img'), r = h && h.querySelector('.txt').getBoundingClientRect();
+          check(`${page.slice(3)} title sits on the photo at ${width}px`, !!img && r.top >= 0 && r.bottom <= h.getBoundingClientRect().bottom + 1, r && r.top);
         }
       } catch (e) {
         check('test ran without crashing', false, e.message + ' ' + (e.stack || '').split('\n')[1]);
