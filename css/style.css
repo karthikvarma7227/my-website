@@ -145,6 +145,9 @@ footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12
 .photo figcaption { margin-top: 10px; }
 .photo .cap { margin: 0; font-weight: 500; }
 .meta { margin: 2px 0 0; color: var(--soft); font-size: 14px; }
+/* Photography: the photos rise into the dark band so they read as one block with the title */
+.page-hero.lift { padding-bottom: clamp(120px, 16vw, 190px); }
+.page-hero.lift + main > section:has(.photo) { padding-top: 0; margin-top: calc(-1 * clamp(90px, 12vw, 150px)); position: relative; }
 .empty { padding: 24px 0; color: var(--soft); font-size: 19px; }
 .count { color: #ffffff99; font-size: 15px; margin: 18px 0 0; }
 
@@ -164,6 +167,20 @@ dialog.lightbox .nav:active { transform: scale(.92); }
 dialog.lightbox .nav[hidden] { display: none; }
 dialog.lightbox .count { position: fixed; top: max(1.6rem, calc(env(safe-area-inset-top) + .6rem)); left: 1.4rem; margin: 0; font-size: 14px; color: #ffffffb3; font-variant-numeric: tabular-nums; }
 dialog.lightbox img { touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }
+/* Opening a photo zooms it in */
+dialog.lightbox[open] { animation: pop .4s var(--ease); }
+@keyframes pop { from { opacity: 0; transform: scale(.9); } }
+/* Phones: a tight grid of square tiles, like the Photos app, so the parks don't take forever to scroll.
+   Tap one to open it big with its caption and story. A lone photo stays full width. */
+@media (max-width: 640px) {
+  .gallery { columns: auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin: 0 calc(-1 * var(--pad) + 4px); }
+  .photo { margin: 0; }
+  .gallery > .photo:only-child { grid-column: 1 / -1; margin: 0 calc(var(--pad) - 4px); }
+  .gallery > .photo:not(:only-child) button { border-radius: 4px; box-shadow: none; }
+  .gallery > .photo:not(:only-child) img { aspect-ratio: 1; object-fit: cover; }
+  .gallery > .photo:not(:only-child) figcaption { display: none; }
+  .photo .count { top: 5px; right: 5px; padding: 2px 7px; font-size: 11px; }
+}
 @media (max-width: 640px) { dialog.lightbox .nav { top: auto; bottom: max(1rem, env(safe-area-inset-bottom)); translate: none; } dialog.lightbox:has(.nav:not([hidden])) .info { padding-bottom: 5.5rem; } }
 
 dialog.lightbox { overflow: auto; }
@@ -263,7 +280,12 @@ button.link { border: 0; background: none; padding: 0; margin: 0 0 22px; font: 5
 
 @media (max-width: 800px) {
   .page-hero.split .wrap, .split-sec { grid-template-columns: 1fr; }
-  .page-hero figure { aspect-ratio: 1; }
+  /* Phones: the About photo runs full width at the top and the title sits on its lower edge, like Home */
+  .page-hero.split { padding-top: 0; }
+  .page-hero.split .wrap { display: flex; flex-direction: column; }
+  .page-hero.split figure { order: -1; margin: 0 calc(-1 * var(--pad)); aspect-ratio: 4 / 5; max-height: 80svh; border-radius: 0; }
+  .page-hero.split figure::after { opacity: 1; background: linear-gradient(180deg, #00000066, transparent 28%, transparent 55%, var(--ink)); }
+  .page-hero.split .wrap > div { position: relative; z-index: 1; margin-top: -30vw; }
   .numbers { grid-template-columns: repeat(2, 1fr); }
   .job { grid-template-columns: 1fr auto; }
   .job > p:not(.d) { grid-column: 1 / -1; grid-row: 2; }
