@@ -1,5 +1,110 @@
 [
   {
+    "id": "rocky-mountain",
+    "image": "images/photos/rocky-mountain.jpg",
+    "caption": "Dream Lake, with a hint of rainbow",
+    "location": "Rocky Mountain National Park, Colorado",
+    "date": ""
+  },
+  {
+    "id": "black-canyon",
+    "image": "images/photos/black-canyon.jpg",
+    "caption": "Straight down to the river",
+    "location": "Black Canyon of the Gunnison National Park, Colorado",
+    "date": ""
+  },
+  {
+    "id": "badlands",
+    "image": "images/photos/badlands.jpg",
+    "caption": "Ridges for miles",
+    "location": "Badlands National Park, South Dakota",
+    "date": ""
+  },
+  {
+    "id": "theodore-roosevelt",
+    "image": "images/photos/theodore-roosevelt.jpg",
+    "caption": "Wild horse in the sagebrush",
+    "location": "Theodore Roosevelt National Park, North Dakota",
+    "date": ""
+  },
+  {
+    "id": "crater-lake",
+    "image": "images/photos/crater-lake.jpg",
+    "caption": "The Milky Way",
+    "location": "Crater Lake National Park, Oregon",
+    "date": ""
+  },
+  {
+    "id": "redwood-fern-canyon",
+    "image": "images/photos/redwood-fern-canyon.jpg",
+    "caption": "Fern Canyon",
+    "location": "Redwood National and State Parks, California",
+    "date": ""
+  },
+  {
+    "id": "hot-springs",
+    "image": "images/photos/hot-springs.jpg",
+    "caption": "Stained glass over the bathhouse",
+    "location": "Hot Springs National Park, Arkansas",
+    "date": ""
+  },
+  {
+    "id": "petrified-forest",
+    "image": "images/photos/petrified-forest.jpg",
+    "caption": "Logs turned to stone",
+    "location": "Petrified Forest National Park, Arizona",
+    "date": ""
+  },
+  {
+    "id": "saguaro",
+    "image": "images/photos/saguaro.jpg",
+    "caption": "Arms up",
+    "location": "Saguaro National Park, Arizona",
+    "date": ""
+  },
+  {
+    "id": "pinnacles",
+    "image": "images/photos/pinnacles.jpg",
+    "caption": "Rock spires in the sun",
+    "location": "Pinnacles National Park, California",
+    "date": ""
+  },
+  {
+    "id": "joshua-tree",
+    "image": "images/photos/joshua-tree.jpg",
+    "caption": "The namesake",
+    "location": "Joshua Tree National Park, California",
+    "date": ""
+  },
+  {
+    "id": "channel-islands",
+    "image": "images/photos/channel-islands.jpg",
+    "caption": "A lone sailboat in the cove",
+    "location": "Channel Islands National Park, California",
+    "date": ""
+  },
+  {
+    "id": "redwood-meadow",
+    "image": "images/photos/redwood-meadow.jpg",
+    "caption": "Meadow below the hills",
+    "location": "Redwood National and State Parks, California",
+    "date": ""
+  },
+  {
+    "id": "lassen",
+    "image": "images/photos/lassen.jpg",
+    "caption": "Snow on the summit",
+    "location": "Lassen Volcanic National Park, California",
+    "date": ""
+  },
+  {
+    "id": "wind-cave",
+    "image": "images/photos/wind-cave.jpg",
+    "caption": "Down into Wind Cave",
+    "location": "Wind Cave National Park, South Dakota",
+    "date": ""
+  },
+  {
     "id": "arches",
     "image": "images/photos/arches.jpg",
     "caption": "Delicate Arch and the moon",
