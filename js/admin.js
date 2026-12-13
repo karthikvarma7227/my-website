@@ -72,7 +72,7 @@ async function addPost({ file, caption, location, date }) {
 
 async function setPagePhoto(page, file) {
   const path = PAGE_PHOTOS[page];
-  const content = await toJpegB64(file, 1200);
+  const content = await toJpegB64(file); // full size (2000px): Home shows it full screen
   const existing = await gh(`/contents/${path}?ref=${BRANCH}`).catch(() => null); // none yet on first upload
   await gh(`/contents/${path}`, {
     method: 'PUT',

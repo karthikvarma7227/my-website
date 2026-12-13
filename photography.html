@@ -2,34 +2,35 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Photography · Karthik Varma Pusapati</title>
   <meta name="description" content="Photos by Karthik Varma, with where and when they were taken.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
-<body class="ink-photo">
-  <header class="site-header">
-    <a class="logo" href="/">Karthik Varma<span>.</span></a>
-    <nav aria-label="Main">
-      <a href="/work">Work</a>
-      <a href="/photography" aria-current="page">Photography</a>
-      <a href="/about">About</a>
-    </nav>
+<body>
+  <header class="page-hero">
+    <div class="bar">
+      <a href="/">Karthik Varma</a>
+      <nav aria-label="Main"><a href="/work">Work</a><a href="/photography" aria-current="page">Photography</a><a href="/about">About</a></nav>
+    </div>
+    <div class="wrap">
+      <h1 class="rise">Photography</h1>
+      <p class="sub rise d1">Places I've been and moments I've caught. Tap any photo to see it full size.</p>
+      <p class="count rise d2" id="count" aria-live="polite"></p>
+    </div>
   </header>
 
-  <main class="wide">
-    <div class="narrow">
-      <h1>Photography</h1>
-      <p>Places I've been and moments I've caught. Click any photo to see it full size.</p>
-      <p class="meta" id="count" aria-live="polite"></p>
+  <main class="wrap">
+    <section>
+      <div class="gallery" id="gallery"></div>
       <p class="empty" id="empty" hidden>No photos yet. The first ones are on their way.</p>
-    </div>
-    <div class="gallery" id="gallery"></div>
-  </main>
+    </section>
 
-  <footer class="site-footer">
-    © <span id="year"></span> Karthik Varma Pusapati
-  </footer>
+    <footer><span>© <span id="year"></span> Karthik Varma Pusapati</span><span>Dallas, TX</span></footer>
+  </main>
 
   <dialog class="lightbox" id="lightbox" aria-label="Photo">
     <button class="close" type="button" aria-label="Close">×</button>

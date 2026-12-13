@@ -148,11 +148,11 @@
           await until(() => !$('page-photo-btn').disabled && $('page-photo-status').textContent && !$('page-photo-status').textContent.endsWith('…'));
           return $('page-photo-status').textContent;
         }
-        let msg = await uploadPagePhoto('home', 1600, 2000);
+        let msg = await uploadPagePhoto('home', 2400, 3000);
         const home = gh.store['images/home.jpg'];
         check('home photo uploads', msg.startsWith('Photo updated') && !!home && home.startsWith('/9j/'), msg);
         const pdims = await new Promise(r => { const i = new Image(); i.onload = () => r(i.width + 'x' + i.height); i.onerror = () => r('unreadable'); i.src = 'data:image/jpeg;base64,' + home; });
-        check('page photo resized to 1200px', pdims === '960x1200', pdims);
+        check('page photo resized to 2000px', pdims === '1600x2000', pdims);
         msg = await uploadPagePhoto('home', 1200, 900);
         check('home photo can be replaced', msg.startsWith('Photo updated') && gh.store['images/home.jpg'] !== home, msg);
         await uploadPagePhoto('about', 800, 1000);

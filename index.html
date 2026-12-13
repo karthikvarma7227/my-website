@@ -2,94 +2,88 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Karthik Varma Pusapati</title>
   <meta name="description" content="Karthik Varma Pusapati: project manager and business systems analyst in Dallas. Work, photography, and a little about me.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <header class="site-header">
-    <a class="logo" href="/">Karthik Varma<span>.</span></a>
-    <nav aria-label="Main">
-      <a href="/work">Work</a>
-      <a href="/photography">Photography</a>
-      <a href="/about">About</a>
-    </nav>
+  <header class="hero">
+    <!-- Replace from the admin page: Page photos → Home -->
+    <img src="images/home.jpg" alt="Karthik on a ferry with the New York City skyline behind him" width="768" height="1024">
+    <div class="bar">
+      <a href="/">Karthik Varma</a>
+      <nav aria-label="Main"><a href="/work">Work</a><a href="/photography">Photography</a><a href="/about">About</a></nav>
+    </div>
+    <div class="txt">
+      <h1><span class="rise">Karthik</span><span class="rise d1">Varma Pusapati</span></h1>
+      <div class="sub rise d2">
+        <p>Project manager and business systems analyst in Dallas, leading AI and automation projects at Longbridge Financial.</p>
+        <a class="scroll" href="#intro">Scroll ↓</a>
+      </div>
+    </div>
   </header>
 
-  <main>
-    <!-- Replace from the admin page: Page photos → Home -->
-    <figure class="dither" data-focus="0.3">
-      <img src="images/home.jpg" alt="Karthik on a ferry with the New York City skyline behind him" width="768" height="1024">
-      <figcaption class="caption">Hover or drag across the photo to develop it.</figcaption>
-    </figure>
-
-    <h1>Hi, I'm Karthik.</h1>
-    <p>I'm a project manager and business systems analyst in Dallas. Today I lead AI and automation projects at <a href="/work">Longbridge Financial</a>, bringing smarter, faster decisions to mortgage underwriting and loan servicing.</p>
-    <p>Before that I spent 9+ years helping banks and lenders modernize their systems and trust their data, at <strong>Citizens Bank</strong>, <strong>Flagstar</strong>, <strong>Caliber Home Loans</strong> and <strong>Bank of America</strong>.</p>
-    <p>Away from work I'm usually on a trail or a road trip with a camera. Some of what I catch ends up in <a href="/photography">my photography</a>.</p>
-
-    <section>
-      <h2>Explore</h2>
-      <ul class="list">
-        <li><a href="/work">
-          <h3>Work</h3>
-          <p>My role at Longbridge, where I've been before, skills, and my résumé.</p>
-        </a></li>
-        <li><a href="/photography">
-          <h3>Photography</h3>
-          <p>Places I've been and moments I've caught, posted as I go.</p>
-        </a></li>
-        <li><a href="/about">
-          <h3>About</h3>
-          <p>How I got here, and a few quick facts.</p>
-        </a></li>
-      </ul>
-    </section>
-
-    <section id="latest" hidden>
-      <h2>Latest photos</h2>
-      <div class="strip" id="latest-strip"></div>
+  <main class="wrap">
+    <section id="intro">
+      <p class="label">About</p>
+      <p class="statement">For 9+ years I've helped banks and lenders modernize their systems and trust their data. Now I'm bringing AI into mortgage underwriting.</p>
     </section>
 
     <section>
-      <h2>Elsewhere</h2>
-      <ul class="list">
-        <li><a href="mailto:karthikvarmapusapati@gmail.com">
-          <h3>Email</h3>
-          <p>karthikvarmapusapati@gmail.com</p>
-        </a></li>
-        <li><a href="resume.pdf" download="Karthik-Varma-Pusapati-Resume.pdf">
-          <h3>Résumé</h3>
-          <p>Download as PDF.</p>
-        </a></li>
-        <li><a href="https://github.com/karthikvarma7227">
-          <h3>GitHub</h3>
-          <p>@karthikvarma7227</p>
-        </a></li>
-      </ul>
+      <div class="head-row"><p class="label">Photography</p><a href="/photography">See all →</a></div>
+      <!-- Shows the latest posts once there are any; these three are the fallback -->
+      <div class="strip in" id="strip">
+        <figure><a href="/about"><div class="frame"><img src="images/about.jpg" alt="Karthik at Crater Lake National Park" style="object-position: 70% 50%"></div></a><figcaption><b>Crater Lake</b><span>Oregon</span></figcaption></figure>
+        <figure><a href="/photography"><div class="frame"><img src="images/work.jpg" alt="Karthik on an autumn mountain road"></div></a><figcaption><b>Fall drive</b><span>Autumn</span></figcaption></figure>
+        <figure><a href="/photography"><div class="frame"><img src="images/home.jpg" alt="Karthik on a ferry in New York Harbor" style="object-position: 50% 40%"></div></a><figcaption><b>The harbor</b><span>New York</span></figcaption></figure>
+      </div>
     </section>
+
+    <section>
+      <p class="label">Experience</p>
+      <div class="jobs in">
+        <a class="job now" href="/work"><h3>Longbridge Financial</h3><p>Project manager · AI &amp; automation</p><span>2026 –</span></a>
+        <a class="job" href="/work#before"><h3>Citizens Bank</h3><p>Senior business systems &amp; data analyst</p><span>2023 – 2026</span></a>
+        <a class="job" href="/work#before"><h3>Flagstar Bank</h3><p>Business data analyst</p><span>2021 – 2023</span></a>
+        <a class="job" href="/work#before"><h3>Caliber Home Loans</h3><p>Business &amp; data analyst</p><span>2018 – 2020</span></a>
+        <a class="job" href="/work#before"><h3>Bank of America</h3><p>Business analyst</p><span>2016 – 2018</span></a>
+      </div>
+    </section>
+
+    <div class="cta in">
+      <h2>Let's work<br>together.</h2>
+      <div class="row">
+        <a class="pill solid" href="mailto:karthikvarmapusapati@gmail.com">Email me</a>
+        <a class="pill" href="resume.pdf" download="Karthik-Varma-Pusapati-Resume.pdf">Download résumé</a>
+        <a class="pill" href="https://github.com/karthikvarma7227">GitHub</a>
+      </div>
+    </div>
+
+    <footer><span>© <span id="year"></span> Karthik Varma Pusapati</span><span>Dallas, TX</span></footer>
   </main>
-
-  <footer class="site-footer">
-    © <span id="year"></span> Karthik Varma Pusapati
-  </footer>
-
-  <dialog class="lightbox" id="lightbox" aria-label="Photo">
-    <button class="close" type="button" aria-label="Close">×</button>
-    <img alt="">
-    <div class="info"><p class="cap"></p><p class="meta"></p></div>
-  </dialog>
 
   <script src="js/site.js"></script>
   <script src="js/photos.js"></script>
   <script>
-    const open = setupLightbox();
     loadPosts().then(posts => {
       if (!posts.length) return;
-      document.getElementById('latest-strip').append(...posts.slice(0, 3).map(p => photoCard(p, open)));
-      document.getElementById('latest').hidden = false;
-    }).catch(() => {}); // the strip is optional; the page works without it
+      document.getElementById('strip').replaceChildren(...posts.slice(0, 6).map(p => {
+        const fig = document.createElement('figure');
+        const link = Object.assign(document.createElement('a'), { href: '/photography' });
+        const frame = Object.assign(document.createElement('div'), { className: 'frame' });
+        frame.append(Object.assign(document.createElement('img'), { src: p.image, alt: p.caption || 'Photo', loading: 'lazy' }));
+        link.append(frame);
+        const cap = document.createElement('figcaption');
+        cap.append(Object.assign(document.createElement('b'), { textContent: p.caption || '' }),
+                   Object.assign(document.createElement('span'), { textContent: p.location || '' }));
+        fig.append(link, cap);
+        return fig;
+      }));
+    }).catch(() => {}); // the fallback photos stay
   </script>
 </body>
 </html>

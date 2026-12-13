@@ -2,21 +2,24 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
-  <title>Admin · Karthik's Photography</title>
+  <title>Admin · Karthik Varma Pusapati</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <header class="site-header">
-    <a class="logo" href="/">Karthik<span>.</span></a>
-    <nav aria-label="Main">
-      <a href="/photography">View photography page</a>
-    </nav>
+  <header class="page-hero">
+    <div class="bar">
+      <a href="/">Karthik Varma</a>
+      <nav aria-label="Main"><a href="/photography">View photography</a></nav>
+    </div>
+    <div class="wrap"><h1>Admin</h1></div>
   </header>
 
-  <main>
-    <h1 class="page-title"><span class="gradient">Admin</span></h1>
+  <main class="wrap admin">
 
     <section id="login" hidden>
       <h2>Sign in</h2>
@@ -46,7 +49,7 @@
           <img id="page-photo-current" class="preview" alt="Current photo on this page" onerror="this.hidden = true" hidden>
           <label>New photo
             <input id="page-photo" type="file" accept="image/*" required>
-            <small>The page shows it as a square, so keep your face in the upper half of the photo.</small>
+            <small>A portrait (taller than wide) photo works best. Home shows it full screen, so a larger photo looks sharper.</small>
           </label>
           <div class="actions"><button class="btn primary" id="page-photo-btn" type="submit">Replace photo</button></div>
           <p class="status" id="page-photo-status" aria-live="polite"></p>
@@ -80,8 +83,11 @@
         <ul class="admin-list" id="post-list"></ul>
       </section>
 
-      <button class="btn" id="logout" type="button">Sign out on this device</button>
+      <section>
+        <button class="btn" id="logout" type="button">Sign out on this device</button>
+      </section>
     </div>
+    <footer></footer>
   </main>
 
   <script src="js/admin.js"></script>
