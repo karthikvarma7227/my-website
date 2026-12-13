@@ -1,1 +1,142 @@
-[]
+[
+  {
+    "id": "arches",
+    "image": "images/photos/arches.jpg",
+    "caption": "Delicate Arch and the moon",
+    "location": "Arches National Park, Utah",
+    "date": ""
+  },
+  {
+    "id": "yosemite",
+    "image": "images/photos/yosemite.jpg",
+    "caption": "El Capitan and Half Dome",
+    "location": "Yosemite National Park, California",
+    "date": ""
+  },
+  {
+    "id": "acadia",
+    "image": "images/photos/acadia.jpg",
+    "caption": "First light, moon still up",
+    "location": "Acadia National Park, Maine",
+    "date": ""
+  },
+  {
+    "id": "yellowstone",
+    "image": "images/photos/yellowstone.jpg",
+    "caption": "Upper Falls of the Yellowstone",
+    "location": "Yellowstone National Park, Wyoming",
+    "date": ""
+  },
+  {
+    "id": "great-sand-dunes",
+    "image": "images/photos/great-sand-dunes.jpg",
+    "caption": "Can you spot the hiker?",
+    "location": "Great Sand Dunes National Park, Colorado",
+    "date": ""
+  },
+  {
+    "id": "shenandoah",
+    "image": "images/photos/shenandoah.jpg",
+    "caption": "Taking in the Blue Ridge",
+    "location": "Shenandoah National Park, Virginia",
+    "date": ""
+  },
+  {
+    "id": "bryce-canyon",
+    "image": "images/photos/bryce-canyon.jpg",
+    "caption": "Natural Bridge",
+    "location": "Bryce Canyon National Park, Utah",
+    "date": ""
+  },
+  {
+    "id": "zion",
+    "image": "images/photos/zion.jpg",
+    "caption": "Clouds over the cliffs",
+    "location": "Zion National Park, Utah",
+    "date": ""
+  },
+  {
+    "id": "capitol-reef",
+    "image": "images/photos/capitol-reef.jpg",
+    "caption": "Chimney Rock",
+    "location": "Capitol Reef National Park, Utah",
+    "date": ""
+  },
+  {
+    "id": "canyonlands",
+    "image": "images/photos/canyonlands.jpg",
+    "caption": "Canyons all the way down",
+    "location": "Canyonlands National Park, Utah",
+    "date": ""
+  },
+  {
+    "id": "grand-teton",
+    "image": "images/photos/grand-teton.jpg",
+    "caption": "Peaks across the lake",
+    "location": "Grand Teton National Park, Wyoming",
+    "date": ""
+  },
+  {
+    "id": "grand-canyon",
+    "image": "images/photos/grand-canyon.jpg",
+    "caption": "Layers on layers",
+    "location": "Grand Canyon National Park, Arizona",
+    "date": ""
+  },
+  {
+    "id": "death-valley",
+    "image": "images/photos/death-valley.jpg",
+    "caption": "Salt flats from above",
+    "location": "Death Valley National Park, California",
+    "date": ""
+  },
+  {
+    "id": "kings-canyon",
+    "image": "images/photos/kings-canyon.jpg",
+    "caption": "Sun over the ridges",
+    "location": "Kings Canyon National Park, California",
+    "date": ""
+  },
+  {
+    "id": "sequoia",
+    "image": "images/photos/sequoia.jpg",
+    "caption": "Looking up at the giants",
+    "location": "Sequoia & Kings Canyon National Parks, California",
+    "date": ""
+  },
+  {
+    "id": "guadalupe-mountains",
+    "image": "images/photos/guadalupe-mountains.jpg",
+    "caption": "El Capitan of Texas",
+    "location": "Guadalupe Mountains National Park, Texas",
+    "date": ""
+  },
+  {
+    "id": "carlsbad-caverns",
+    "image": "images/photos/carlsbad-caverns.jpg",
+    "caption": "Curtains of stone",
+    "location": "Carlsbad Caverns National Park, New Mexico",
+    "date": ""
+  },
+  {
+    "id": "carlsbad-caverns-2",
+    "image": "images/photos/carlsbad-caverns-2.jpg",
+    "caption": "Carved by dripping water",
+    "location": "Carlsbad Caverns National Park, New Mexico",
+    "date": ""
+  },
+  {
+    "id": "white-sands",
+    "image": "images/photos/white-sands.jpg",
+    "caption": "Sunset over the dunes",
+    "location": "White Sands National Park, New Mexico",
+    "date": ""
+  },
+  {
+    "id": "everglades",
+    "image": "images/photos/everglades.jpg",
+    "caption": "Lily pads and storm clouds",
+    "location": "Everglades National Park, Florida",
+    "date": ""
+  }
+]
