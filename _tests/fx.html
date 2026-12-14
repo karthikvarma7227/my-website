@@ -93,26 +93,46 @@
         check('work: four impact numbers', d.querySelectorAll('main .numbers > div').length === 4);
         await fits('../work.html', [320, 375, 768]);
 
-        // ---- About: a dotted globe you can spin ----
+        // ---- About: a photographic globe you can spin and zoom; a dot per place, visited states highlighted ----
         [w, d] = await load('../about.html');
         const globe = d.getElementById('globe');
-        check('about: globe canvas, hidden from screen readers', globe?.getAttribute('aria-hidden') === 'true');
-        await until(() => globe && painted(globe), 4000);
-        check('about: globe draws', !!globe && painted(globe));
+        check('about: globe hidden from screen readers', globe?.getAttribute('aria-hidden') === 'true');
+        globe?.scrollIntoView();
+        await until(() => globe?.dataset.ready === '1', 8000);
+        check('about: globe draws the Earth photo', globe?.dataset.ready === '1' && !!globe.querySelector('canvas'));
         const myPlaces = await (await fetch('../places.json', { cache: 'no-cache' })).json();
-        check('about: one red dot per place in places.json', globe?.dataset.places === String(myPlaces.length), globe?.dataset.places);
+        check('about: one dot per place in places.json', globe?.dataset.places === String(myPlaces.length), globe?.dataset.places);
         check('about: just the globe, no list beside it', !d.getElementById('places') && !d.getElementById('park-n'));
-        if (globe) {
-          globe.scrollIntoView();
-          const india = w.Globe.eastTo(+globe.dataset.yaw, 79);
-          await until(() => Math.abs(+globe.dataset.yaw - india) < .05, 12000);
-          check('about: globe rests on the USA, then glides east to India', Math.abs(+globe.dataset.yaw - india) < .05, [globe.dataset.yaw, india]);
-          const r = globe.getBoundingClientRect(), yaw0 = +globe.dataset.yaw;
-          const at = (type, x) => globe.dispatchEvent(new w.PointerEvent(type, { bubbles: true, pointerId: 1, isPrimary: true, clientX: x, clientY: r.top + r.height / 2 }));
+        if (globe?.dataset.ready) {
+          const c = globe.querySelector('canvas'), r = c.getBoundingClientRect();
+          const wheel = () => c.dispatchEvent(new w.WheelEvent('wheel', { bubbles: true, cancelable: true, deltaY: -400, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 }));
+          await until(() => globe.dataset.lat, 3000);
+          check('about: globe starts on the USA', Math.abs(globe.dataset.lat - 39) < 1 && Math.abs(globe.dataset.lon - -98) < 1, [globe.dataset.lat, globe.dataset.lon]);
+          await until(() => globe.dataset.dist === '400.0', 5000); // after it eases in
+          const d0 = globe.dataset.dist; wheel(); await wait(300);
+          check('about: scrolling the page over the globe does not zoom it', globe.dataset.dist === d0, [d0, globe.dataset.dist]);
+          await until(() => Math.abs(globe.dataset.lon - 79) < .5 && Math.abs(globe.dataset.lat - 22) < .5, 16000);
+          check('about: then glides to India', Math.abs(globe.dataset.lon - 79) < .5, [globe.dataset.lat, globe.dataset.lon]);
+          const at = (type, x, y = r.top + r.height / 2) => c.dispatchEvent(new w.PointerEvent(type, { bubbles: true, pointerId: 1, isPrimary: true, pointerType: 'mouse', button: 0, buttons: type === 'pointerup' ? 0 : 1, clientX: x, clientY: y }));
+          // Click the dot in Punjab (where the camera now looks) and the globe flies down to it
+          const G = await import('../js/globe.js'), T = await import('../js/vendor/three/three.module.min.js');
+          const cam = new T.PerspectiveCamera(36, 1, 1, 3000); cam.position.copy(G.toXYZ(+globe.dataset.lat, +globe.dataset.lon, +globe.dataset.dist)); cam.lookAt(0, 0, 0); cam.updateMatrixWorld();
+          const pin = myPlaces.find(p => p.country === 'India'), v = G.toXYZ(pin.lat, pin.lon, 100.3).project(cam);
+          const px = r.left + (v.x + 1) / 2 * r.width, py = r.top + (1 - v.y) / 2 * r.height;
+          at('pointerdown', px, py); at('pointerup', px, py);
+          await until(() => +globe.dataset.dist < 180 && Math.abs(globe.dataset.lat - pin.lat) < .2, 4000);
+          check('about: clicking a dot flies down to it', globe.dataset.picked === pin.name && Math.abs(globe.dataset.lon - pin.lon) < .2, [globe.dataset.picked, globe.dataset.lat, globe.dataset.lon, globe.dataset.dist]);
+          const lon0 = +globe.dataset.lon;
           at('pointerdown', r.left + r.width * .3); at('pointermove', r.left + r.width * .5); at('pointermove', r.left + r.width * .7); at('pointerup', r.left + r.width * .7);
-          await wait(100);
-          check('about: dragging spins the globe', Math.abs(+globe.dataset.yaw - yaw0) > .3, [yaw0, globe.dataset.yaw]);
-          check('about: globe lets the page scroll on phones', ['pan-y', 'pan-y pinch-zoom'].includes(w.getComputedStyle(globe).touchAction), w.getComputedStyle(globe).touchAction);
+          await wait(400);
+          check('about: dragging spins the globe', Math.abs(+globe.dataset.lon - lon0) > 10, [lon0, globe.dataset.lon]);
+          const lit = new Set(myPlaces.map(p => [p.region, p.country].join('|')).filter(k => /\|(United States|India)$/.test(k))).size;
+          check('about: the US and Indian states I have been to glow', globe.dataset.regions === String(lit), [globe.dataset.regions, lit]);
+          for (let i = 0; i < 12; i++) { wheel(); await wait(60); }
+          await until(() => +globe.dataset.dist < 150, 3000);
+          check('about: after a click, scrolling zooms in close', +globe.dataset.dist < 150, globe.dataset.dist);
+          check('about: zoom stops before the photo gets blurry', +globe.dataset.dist >= 144.9, globe.dataset.dist);
+          check('about: globe lets the page scroll on phones', w.getComputedStyle(c).touchAction === 'pan-y', w.getComputedStyle(c).touchAction);
         }
         await fits('../about.html', [320, 375, 768]);
       } catch (e) {

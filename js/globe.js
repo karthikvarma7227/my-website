@@ -1,122 +1,205 @@
-// The dotted globe on the About page: a white globe, land as small dots, and a red dot for each of my places.
-// It glides between its stops (the USA, then India) and rests on each; drag (or swipe sideways) to spin it yourself.
-// The math (project, facing, eastTo) is checked by _tests/globe.test.mjs; loads as window.Globe in a browser.
-(function (root, make) {
-  if (typeof module === 'object' && module.exports) module.exports = make();
-  else root.Globe = make();
-})(this, function () {
-  const D = Math.PI / 180, TAU = 2 * Math.PI;
+// The About page globe: a cinematic Earth (daylight on the face, night and city lights round the edge) you can spin and zoom.
+// Each place in places.json is a small white dot (a little bigger as you zoom in); click or tap one to fly to it. The US or Indian state it is in is softly
+// highlighted (a faint dot matrix with a glowing edge), so "Dallas, Texas" reads at a glance.
+// Loaded as a module only when the globe is about to scroll into view (see about.html).
+import { WebGLRenderer, Scene, PerspectiveCamera, SphereGeometry, Mesh, MeshBasicMaterial, ShaderMaterial, BackSide,
+  AdditiveBlending, TextureLoader, SRGBColorSpace, Color, Sprite, SpriteMaterial, CanvasTexture, Vector3 } from './vendor/three/three.module.min.js';
+import { OrbitControls } from './vendor/three/OrbitControls.js';
 
-  // A point on the unit sphere after turning the globe by yaw (around the poles) and tilt (toward you), both radians.
-  // x is right, y is down, z > 0 faces you.
-  function project(lat, lon, yaw, tilt) {
-    const p = lat * D, l = lon * D + yaw, c = Math.cos(p);
-    const X = c * Math.sin(l), Y = Math.sin(p), Z = c * Math.cos(l);
-    const ct = Math.cos(tilt), st = Math.sin(tilt);
-    return [X, -(Y * ct - Z * st), Y * st + Z * ct];
+const R = 100, HOME = 400; // globe radius; resting camera distance
+const STOPS = [[39, -98], [22, 79]]; // the USA, then India
+const WHITE = [255, 255, 255];
+
+// lat/lon in degrees to a point at distance r from the centre (same layout as the texture on the sphere below)
+export function toXYZ(lat, lon, r = R) {
+  const phi = (90 - lat) * Math.PI / 180, th = (90 - lon) * Math.PI / 180;
+  return new Vector3(r * Math.sin(phi) * Math.cos(th), r * Math.cos(phi), r * Math.sin(phi) * Math.sin(th));
+}
+// The [lat, lon] under a point (the inverse of toXYZ)
+export function facing(v) {
+  const n = v.clone().normalize(), lon = 90 - Math.atan2(n.z, n.x) * 180 / Math.PI;
+  return [Math.asin(n.y) * 180 / Math.PI, ((lon + 540) % 360) - 180];
+}
+// The state (from js/globe-regions.json) a point falls in, or undefined: even-odd ray test over all its rings
+export function regionOf(lat, lon, regions) {
+  lat *= 100; lon *= 100;
+  return regions.find(({ r }) => {
+    let inside = false;
+    for (const ring of r) for (let i = 0, j = ring.length - 2; i < ring.length; j = i, i += 2) {
+      const [ay, ax, by, bx] = [ring[i], ring[i + 1], ring[j], ring[j + 1]];
+      if ((ay > lat) !== (by > lat) && lon < ax + (lat - ay) * (bx - ax) / (by - ay)) inside = !inside;
+    }
+    return inside;
+  });
+}
+const fade = (d, far, near) => Math.min(1, Math.max(0, (far - d) / (far - near))); // 0 farther than `far`, 1 nearer than `near`
+const ease = k => k < .5 ? 4 * k ** 3 : 1 - (2 - 2 * k) ** 3 / 2;
+const rgba = a => `rgba(${WHITE},${a})`;
+
+function canvasTexture(c) { const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; return t; }
+// A place: a white dot with a faint dark edge, so it still shows on snow and desert
+function dotTexture() {
+  const c = Object.assign(document.createElement('canvas'), { width: 64, height: 64 }), x = c.getContext('2d');
+  x.shadowColor = 'rgba(0,0,0,.55)'; x.shadowBlur = 6;
+  x.beginPath(); x.arc(32, 32, 20, 0, 7); x.fillStyle = '#fff'; x.fill();
+  return canvasTexture(c);
+}
+
+// A visited state as a dot matrix with a glowing edge, painted on a piece of sphere that covers only that state, so it stays sharp up close
+function regionGlow({ r }) {
+  let s = 90, n = -90, w = 180, e = -180;
+  for (const ring of r) for (let i = 0; i < ring.length; i += 2) {
+    s = Math.min(s, ring[i] / 100); n = Math.max(n, ring[i] / 100); w = Math.min(w, ring[i + 1] / 100); e = Math.max(e, ring[i + 1] / 100);
   }
-  // The yaw and tilt that put lat/lon in the middle
-  const facing = (lat, lon) => [-lon * D, lat * D];
-  // The yaw that faces lon, reached by turning east (yaw going down) less than a full turn from yaw
-  const eastTo = (yaw, lon) => { let t = -lon * D; while (t > yaw) t -= TAU; while (t <= yaw - TAU) t += TAU; return t; };
+  if (e - w > 180) return null; // shortcut: a state across the date line (western Alaska) gets no glow; split its rings if a place there is added
+  const pad = .6; s -= pad; n += pad; w -= pad; e += pad;
+  const ppd = Math.min(64, 2048 / Math.max(e - w, n - s)); // canvas pixels per degree
+  const c = Object.assign(document.createElement('canvas'), { width: Math.ceil((e - w) * ppd), height: Math.ceil((n - s) * ppd) }), x = c.getContext('2d');
+  const outline = () => {
+    x.beginPath();
+    for (const ring of r) for (let i = 0; i < ring.length; i += 2) x[i ? 'lineTo' : 'moveTo']((ring[i + 1] / 100 - w) * ppd, (n - ring[i] / 100) * ppd);
+  };
+  outline(); x.save(); x.clip('evenodd');
+  x.fillStyle = rgba(.05); x.fillRect(0, 0, c.width, c.height);
+  const step = Math.max(5, ppd * .13), dot = step * .2; // the dot matrix
+  x.fillStyle = rgba(.5);
+  for (let py = step / 2; py < c.height; py += step) for (let px = step / 2; px < c.width; px += step) { x.beginPath(); x.arc(px, py, dot, 0, 7); x.fill(); }
+  x.restore();
+  outline(); x.lineJoin = 'round'; x.strokeStyle = rgba(.9); x.lineWidth = 1.4; x.shadowColor = rgba(.8); x.shadowBlur = 10;
+  x.stroke(); x.stroke(); // twice for a stronger glow
+  const D = Math.PI / 180;
+  const m = new Mesh(new SphereGeometry(R * 1.002, Math.ceil(e - w) + 2, Math.ceil(n - s) + 2, (w + 180) * D, (e - w) * D, (90 - n) * D, (n - s) * D),
+    new MeshBasicMaterial({ map: canvasTexture(c), transparent: true, blending: AdditiveBlending, depthWrite: false }));
+  m.rotation.y = -Math.PI / 2; // same as the Earth
+  return m;
+}
 
-  function mount(canvas, { dots, places, stops, calm }) {
-    const ctx = canvas.getContext('2d');
-    let [yaw, tilt] = facing(...stops[0]), stop = 0, rest = 0;
-    let target = [yaw, tilt], vel = 0, drag = null, visible = true, raf = 0, size = 0, dpr = 1;
-    canvas.dataset.places = places.length;
+export function mount(el, { places = [], calm = false } = {}) {
+  let dirty = 2; // frames left to draw; the globe only redraws when something changed
+  const renderer = new WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+  el.append(renderer.domElement);
+  const scene = new Scene(), camera = new PerspectiveCamera(36, 1, 1, 3000);
+  camera.position.copy(toXYZ(...STOPS[0], calm ? HOME : HOME * 1.35)); // starts pulled back, then eases in
 
-    function draw() {
-      const r = size / 2 * .9, c = size / 2;
-      const at = (lat, lon) => { const [x, y, z] = project(lat, lon, yaw, tilt); return [c + x * r, c + y * r, z]; };
-      ctx.clearRect(0, 0, size, size);
-      const g = ctx.createRadialGradient(c - r * .35, c - r * .4, r * .05, c, c, r);
-      g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#ececf0');
-      ctx.fillStyle = g;
-      ctx.beginPath(); ctx.arc(c, c, r, 0, TAU); ctx.fill();
+  // The Earth: daylight from the upper left, so the right edge rolls into night and city lights; a sheen on the oceans, a blue rim
+  const loader = new TextureLoader(), tex = (url, done) => Object.assign(loader.load(url, done), { colorSpace: SRGBColorSpace, anisotropy: renderer.capabilities.getMaxAnisotropy() });
+  const earth = new Mesh(new SphereGeometry(R, 128, 96), new ShaderMaterial({
+    uniforms: { day: { value: tex('images/globe/earth.webp', () => { el.dataset.ready = '1'; dirty = 2; }) },
+      night: { value: tex('images/globe/earth-night.webp', () => { dirty = 2; }) }, sun: { value: new Vector3() } },
+    vertexShader: `varying vec2 vUv; varying vec3 vN; varying vec3 vV;
+      void main() { vUv = uv; vN = normalize(normalMatrix * normal); vec4 p = modelViewMatrix * vec4(position, 1.0); vV = -p.xyz; gl_Position = projectionMatrix * p; }`,
+    fragmentShader: `uniform sampler2D day; uniform sampler2D night; uniform vec3 sun; varying vec2 vUv; varying vec3 vN; varying vec3 vV;
+      void main() {
+        vec3 n = normalize(vN), v = normalize(vV), d = texture2D(day, vUv).rgb;
+        float l = dot(n, sun), lit = smoothstep(-.06, .2, l);
+        vec3 dayCol = d * (.1 + 1.75 * max(l, 0.0));
+        vec3 nightCol = d * .03 + pow(texture2D(night, vUv).rgb, vec3(1.3)) * vec3(1.0, .78, .5) * 1.8;
+        vec3 col = mix(nightCol, dayCol, lit);
+        float ocean = smoothstep(.01, .08, d.b - d.r);
+        col += pow(max(dot(reflect(-sun, n), v), 0.0), 40.0) * ocean * .22 * lit * vec3(.85, .92, 1.0);
+        col += pow(1.0 - max(dot(n, v), 0.0), 4.0) * vec3(.25, .5, 1.0) * (.06 + .4 * lit);
+        gl_FragColor = vec4(col, 1.0);
+        #include <colorspace_fragment>
+      }`
+  }));
+  earth.rotation.y = -Math.PI / 2; // lines the texture up with toXYZ
+  const SUN_FAR = new Vector3(-.84, .34, .44).normalize(), SUN_NEAR = new Vector3(-.35, .3, 1).normalize(); // zoomed in, light from the front
+  scene.add(earth);
 
-      // Land: small grey dots, fading toward the edge
-      ctx.fillStyle = '#1d1d1f';
-      const s = 1.5 * dpr;
-      for (let i = 0; i < dots.length; i += 2) {
-        const [x, y, z] = at(dots[i] / 10, dots[i + 1] / 10);
-        if (z <= 0) continue;
-        ctx.globalAlpha = .12 + .38 * z;
-        ctx.fillRect(x - s / 2, y - s / 2, s, s);
-      }
-      // My places: a red dot each, with a thin white edge so close ones stay apart
-      ctx.fillStyle = '#ff3b30'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5 * dpr;
-      for (const p of places) {
-        const [x, y, z] = at(p.lat, p.lon);
-        if (z <= 0) continue;
-        ctx.globalAlpha = Math.min(1, z * 2.5);
-        ctx.beginPath(); ctx.arc(x, y, 4 * dpr, 0, TAU); ctx.fill(); ctx.stroke();
-      }
-      ctx.globalAlpha = 1;
-      canvas.dataset.yaw = yaw.toFixed(3);
+  // Atmosphere: a thin glow just outside the edge, fading to nothing (we see this sphere's far inside)
+  scene.add(new Mesh(new SphereGeometry(R * 1.13, 64, 48), new ShaderMaterial({
+    side: BackSide, blending: AdditiveBlending, transparent: true, depthWrite: false, uniforms: { color: { value: new Color(0x5fa8ff) } },
+    vertexShader: 'varying vec3 vN; varying vec3 vP; void main(){ vN = normalize(normalMatrix * normal); vec4 p = modelViewMatrix * vec4(position, 1.0); vP = p.xyz; gl_Position = projectionMatrix * p; }',
+    fragmentShader: 'uniform vec3 color; varying vec3 vN; varying vec3 vP; void main(){ float i = pow(max(0.0, dot(normalize(vP), vN)), 3.0) * 2.2; gl_FragColor = vec4(color, i); }'
+  })));
+
+  // A dot per place: the same size on screen at any zoom, hidden when it goes round the back
+  places = places.filter(p => Math.abs(p.lat) <= 90 && Math.abs(p.lon) <= 180);
+  const dotTex = dotTexture();
+  const pins = places.map(p => {
+    const at = toXYZ(p.lat, p.lon, R * 1.003);
+    const dot = Object.assign(new Sprite(new SpriteMaterial({ map: dotTex, transparent: true, depthTest: false, depthWrite: false, sizeAttenuation: false })), { renderOrder: 3 });
+    dot.position.copy(at);
+    scene.add(dot);
+    return { p, at, dir: at.clone().normalize(), dot };
+  });
+  el.dataset.places = pins.length;
+
+  // Softly highlight the states I've been to (US and India); places elsewhere get just their dot
+  const glows = [];
+  fetch('js/globe-regions.json').then(r => r.json()).then(regions => {
+    for (const reg of new Set(places.map(p => regionOf(p.lat, p.lon, regions)).filter(Boolean))) {
+      const m = regionGlow(reg);
+      if (m) { scene.add(m); glows.push(m); }
     }
+    el.dataset.regions = glows.length;
+    dirty = 2;
+  }).catch(() => {});
 
-    // Glide to the current stop, rest there, then move on (always turning east, so it keeps going round)
-    function tour(now) {
-      const dy = target[0] - yaw, dt = target[1] - tilt;
-      if (Math.abs(dy) < .002 && Math.abs(dt) < .002) {
-        if (!rest) rest = now;
-        if (now - rest < 3500) return false;
-        stop = (stop + 1) % stops.length;
-        target = [eastTo(yaw, stops[stop][1]), stops[stop][0] * D];
-        rest = 0;
-      }
-      yaw += Math.max(-.025, Math.min(.025, dy * .05));
-      tilt += dt * .05;
-      return true;
-    }
+  const controls = new OrbitControls(camera, renderer.domElement);
+  Object.assign(controls, { enableDamping: true, dampingFactor: .07, enablePan: false, minDistance: R * 1.45, maxDistance: HOME, zoomSpeed: .7 });
+  renderer.domElement.style.touchAction = 'pan-y'; // on phones one finger up/down still scrolls the page; sideways spins, pinch zooms
 
-    function frame(now) {
-      raf = 0;
-      let moved = !!drag;
-      if (!drag && Math.abs(vel) > .0004) { yaw += vel; vel *= .94; moved = true; } // coast after a flick
-      else if (!drag) {
-        if (vel) { vel = 0; target = [eastTo(yaw, stops[stop][1]), stops[stop][0] * D]; rest = 0; } // pick the tour back up from here
-        if (!calm) moved = tour(now) || moved;
-      }
-      if (moved) draw();
-      if (visible && (!calm || drag || vel)) raf = requestAnimationFrame(frame);
-    }
-    const kick = () => { if (!raf && visible) raf = requestAnimationFrame(frame); };
+  // The mouse wheel zooms only after you click the globe (or hold Ctrl/Cmd), so scrolling down the page never gets stuck on it
+  let wheelOn = false;
+  el.addEventListener('pointerdown', () => { wheelOn = true; });
+  el.addEventListener('pointerleave', () => { wheelOn = false; });
+  el.addEventListener('wheel', e => { if (!wheelOn && !e.ctrlKey && !e.metaKey) e.stopPropagation(); }, { capture: true });
 
-    function resize() {
-      dpr = Math.min(2, window.devicePixelRatio || 1);
-      size = Math.round(canvas.clientWidth * dpr);
-      canvas.width = canvas.height = size;
-      draw();
-    }
+  // Flights: glide to a place, pulling back on long hops and swooping in at the end
+  let flight = null, touched = calm, stop = 0, timer = 0, started = false;
+  function fly([lat, lon], d1, ms) {
+    const from = camera.position.clone().normalize(), to = toXYZ(lat, lon, 1), d0 = camera.position.length();
+    flight = { from, to, d0, d1, ms, t0: performance.now(), arc: d0 * .22 * from.angleTo(to) / Math.PI };
+  }
+  const next = () => { if (touched) return; stop = (stop + 1) % STOPS.length; fly(STOPS[stop], HOME, 3200); };
+  controls.addEventListener('start', () => { touched = true; flight = null; clearTimeout(timer); });
+  controls.addEventListener('change', () => { dirty = 2; });
 
-    // Sideways drags spin; on phones up-and-down still scrolls the page (touch-action: pan-y in the CSS)
-    canvas.addEventListener('pointerdown', e => {
-      drag = { x: e.clientX, y: e.clientY };
-      vel = 0;
-      try { canvas.setPointerCapture(e.pointerId); } catch {}
-      kick();
-    });
-    canvas.addEventListener('pointermove', e => {
-      if (!drag) return;
-      const k = 2 / Math.max(1, canvas.clientWidth), dx = (e.clientX - drag.x) * k, dy = (e.clientY - drag.y) * k;
-      yaw += dx;
-      tilt = Math.max(-1, Math.min(1, tilt + dy));
-      vel = dx * .6 || 1e-9; // never exactly 0, so the tour restarts from here after letting go
-      drag = { x: e.clientX, y: e.clientY };
-      draw();
-    });
-    const end = () => { drag = null; kick(); };
-    canvas.addEventListener('pointerup', end);
-    canvas.addEventListener('pointercancel', end);
+  // Click or tap a dot to fly down to it
+  let down = null;
+  renderer.domElement.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY, t: performance.now() }; });
+  renderer.domElement.addEventListener('pointerup', e => {
+    if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6 || performance.now() - down.t > 500) return;
+    const box = renderer.domElement.getBoundingClientRect(), hit = pins
+      .filter(b => b.dot.visible)
+      .map(b => { const v = b.at.clone().project(camera); return { b, px: Math.hypot((v.x + 1) / 2 * box.width + box.left - e.clientX, (1 - v.y) / 2 * box.height + box.top - e.clientY) }; })
+      .sort((a, b) => a.px - b.px)[0];
+    if (hit && hit.px < 28) { fly([hit.b.p.lat, hit.b.p.lon], R * 1.75, 2200); el.dataset.picked = hit.b.p.name; }
+  });
 
-    if ('ResizeObserver' in window) new ResizeObserver(resize).observe(canvas);
-    else addEventListener('resize', resize);
-    if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => { visible = e.isIntersecting; kick(); }).observe(canvas);
-    resize();
-    kick();
+  new ResizeObserver(() => { const w = el.clientWidth; renderer.setSize(w, w, false); dirty = 2; }).observe(el);
+
+  const eye = new Vector3();
+  function frame(now) {
+    if (flight) {
+      const k = Math.min(1, (now - flight.t0) / flight.ms), e = ease(k);
+      camera.position.copy(flight.from).lerp(flight.to, e).normalize()
+        .multiplyScalar(flight.d0 + (flight.d1 - flight.d0) * e + flight.arc * Math.sin(Math.PI * e));
+      camera.lookAt(0, 0, 0);
+      if (k === 1) { flight = null; if (!touched) timer = setTimeout(next, 4000); }
+      dirty = 2;
+    } else if (controls.update()) dirty = 2; // true while a spin is still slowing down
+    const d = camera.position.length();
+    eye.copy(camera.position).normalize();
+    if (!dirty) return;
+    dirty = Math.max(0, dirty - 1);
+    const size = .011 + .011 * fade(d, HOME * .85, R * 1.75); // small at rest, about twice as big zoomed in
+    for (const b of pins) { b.dot.visible = b.dir.dot(eye) > R / d; b.dot.scale.setScalar(size); } // hidden behind the horizon
+    controls.rotateSpeed = Math.max(.1, (d - R) / (HOME - R)) * .7; // spin slower when zoomed in
+    earth.material.uniforms.sun.value.lerpVectors(SUN_FAR, SUN_NEAR, fade(d, HOME * .85, R * 1.9)).normalize();
+    for (const g of glows) g.material.opacity = .55 + .45 * fade(d, HOME, R * 1.8); // brighter as you zoom in
+    [el.dataset.lat, el.dataset.lon] = facing(camera.position).map(v => v.toFixed(2));
+    el.dataset.dist = d.toFixed(1);
+    renderer.render(scene, camera);
   }
 
-  return { project, facing, eastTo, mount };
-});
+  // Draw only while the globe is on screen; the first time it shows, ease in, then start the tour
+  new IntersectionObserver(([e]) => {
+    renderer.setAnimationLoop(e.isIntersecting ? frame : null);
+    if (!e.isIntersecting || started) return;
+    started = true;
+    if (!calm) fly(STOPS[0], HOME, 2400); // when it lands, the tour waits 4 s, then heads to India
+  }).observe(el);
+}
