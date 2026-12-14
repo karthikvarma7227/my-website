@@ -109,8 +109,8 @@
       broken: [{ name: 'Broken', latitude: 999, longitude: 0 }]
     };
     const PLACES0 = [
-      { name: 'Dallas', region: 'Texas', country: 'United States', lat: 32.78, lon: -96.8, note: 'Home today' },
-      { name: 'Phagwara', region: 'Punjab', country: 'India', lat: 31.22, lon: 75.77, note: 'B.Tech' }
+      { name: 'Dallas', region: 'Texas', country: 'United States', lat: 32.78, lon: -96.8 },
+      { name: 'Phagwara', region: 'Punjab', country: 'India', lat: 31.22, lon: 75.77 }
     ];
 
     async function run() {
@@ -370,21 +370,21 @@
         const plRows = () => $$('#pl-list li.place .cap').map(x => x.textContent);
         await until(() => plRows().length === 2);
         check('places tab lists places.json', plRows().join('|') === 'Dallas, Texas|Phagwara, Punjab', plRows());
-        async function findCity(text, note = '') {
-          $('pl-city').value = text; $('pl-note').value = note;
+        async function findCity(text) {
+          $('pl-city').value = text;
           $('pl-status').textContent = '';
           $('place-form').requestSubmit();
           await until(() => $('pl-status').textContent && !$('pl-status').textContent.endsWith('…'));
           return $$('#pl-results button').map(b => b.textContent);
         }
-        let picks = await findCity('Hyderabad', 'Visited family');
+        let picks = await findCity('Hyderabad');
         check('city search: India and the USA come first', picks[0] === 'HyderabadTelangana, India' && picks[1] === 'HyderabadSindh, Pakistan', picks);
         check('city search sends one request, with the name safely encoded', gh.log.filter(l => l.startsWith('CITY')).length === 1 && gh.log.at(-1).includes('name=Hyderabad'), gh.log.at(-1));
         check('nothing saved before picking', places().length === 2);
         d.querySelector('#pl-results button').click();
         await until(() => places().length === 3 && /Added/.test($('pl-status').textContent));
         const added = places()[2];
-        check('picked city is saved with its note', added.name === 'Hyderabad' && added.region === 'Telangana' && added.country === 'India' && added.note === 'Visited family', added);
+        check('picked city is saved', added.name === 'Hyderabad' && added.region === 'Telangana' && added.country === 'India', added);
         check('coordinates rounded to 2 decimals', added.lat === 17.38 && added.lon === 78.46, [added.lat, added.lon]);
         check('form clears after adding', $('pl-city').value === '' && !$$('#pl-results button').length);
         await until(() => plRows().length === 3);
@@ -393,7 +393,7 @@
         check('"City, State" puts that state first', picks[0] === 'AustinMinnesota, United States', picks);
         d.querySelector('#pl-results button').click();
         await until(() => places().length === 4);
-        check('a place without a note is saved without one', !('note' in places()[3]), places()[3]);
+        check('saved with just name, region, country and coordinates', Object.keys(places()[3]).join() === 'name,region,country,lat,lon', places()[3]);
         await findCity('Hyderabad, India');
         d.querySelector('#pl-results button').click();
         await until(() => /already/.test($('pl-status').textContent));

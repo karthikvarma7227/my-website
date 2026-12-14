@@ -438,13 +438,13 @@ async function renderPlaces() {
       finally { busy(false); }
     });
     return make('li', { className: 'panel place' },
-      make('div', {}, make('p', { className: 'cap', textContent: label(p) }), make('p', { className: 'muted', textContent: p.note || 'A dot on the globe, listed under “Also been to”' })), del);
+      make('div', {}, make('p', { className: 'cap', textContent: label(p) }), make('p', { className: 'muted', textContent: p.country })), del);
   }));
   if (!places.length) $('pl-list').append(make('li', { className: 'none', textContent: 'No places yet.' }));
 }
 
-async function addPlace(city, picks) {
-  const note = $('pl-note').value.trim(), place = note ? { ...city, note } : city, st = $('pl-status');
+async function addPlace(place, picks) {
+  const st = $('pl-status');
   picks.forEach(b => b.disabled = true);
   busy(true);
   try {

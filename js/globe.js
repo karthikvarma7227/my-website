@@ -1,4 +1,4 @@
-// The dotted globe on the About page: land as dots (India and the USA bolder), a pin per visited park, and my places.
+// The dotted globe on the About page: a white globe, land as small dots, and a red dot for each of my places.
 // It glides between its stops (the USA, then India) and rests on each; drag (or swipe sideways) to spin it yourself.
 // The math (project, facing, eastTo) is checked by _tests/globe.test.mjs; loads as window.Globe in a browser.
 (function (root, make) {
@@ -20,52 +20,37 @@
   // The yaw that faces lon, reached by turning east (yaw going down) less than a full turn from yaw
   const eastTo = (yaw, lon) => { let t = -lon * D; while (t > yaw) t -= TAU; while (t <= yaw - TAU) t += TAU; return t; };
 
-  function mount(canvas, { dots, focus = [], pins, places, stops, calm }) {
+  function mount(canvas, { dots, places, stops, calm }) {
     const ctx = canvas.getContext('2d');
-    const bold = new Uint8Array(dots.length / 2);
-    for (const i of focus) bold[i] = 1;
     let [yaw, tilt] = facing(...stops[0]), stop = 0, rest = 0;
     let target = [yaw, tilt], vel = 0, drag = null, visible = true, raf = 0, size = 0, dpr = 1;
-    canvas.dataset.pins = pins.length + places.length;
+    canvas.dataset.places = places.length;
 
     function draw() {
       const r = size / 2 * .9, c = size / 2;
       const at = (lat, lon) => { const [x, y, z] = project(lat, lon, yaw, tilt); return [c + x * r, c + y * r, z]; };
       ctx.clearRect(0, 0, size, size);
       const g = ctx.createRadialGradient(c - r * .35, c - r * .4, r * .05, c, c, r);
-      g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#e4e4ea');
+      g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#ececf0');
       ctx.fillStyle = g;
       ctx.beginPath(); ctx.arc(c, c, r, 0, TAU); ctx.fill();
 
+      // Land: small grey dots, fading toward the edge
       ctx.fillStyle = '#1d1d1f';
+      const s = 1.5 * dpr;
       for (let i = 0; i < dots.length; i += 2) {
         const [x, y, z] = at(dots[i] / 10, dots[i + 1] / 10);
         if (z <= 0) continue;
-        const b = bold[i / 2], s = (b ? 1.9 : 1.6) * dpr;
-        ctx.globalAlpha = b ? .35 + .65 * z : .1 + .4 * z;
+        ctx.globalAlpha = .12 + .38 * z;
         ctx.fillRect(x - s / 2, y - s / 2, s, s);
       }
-      ctx.fillStyle = '#0071e3';
-      for (const [lat, lon] of pins) {
-        const [x, y, z] = at(lat, lon);
-        if (z <= 0) continue;
-        ctx.globalAlpha = .4 + .6 * z;
-        ctx.beginPath(); ctx.arc(x, y, 2.6 * dpr, 0, TAU); ctx.fill();
-      }
-      // My places: a ring each; the ones with a note also get their name
-      ctx.font = `600 ${12 * dpr}px -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif`;
-      ctx.textBaseline = 'middle';
+      // My places: a red dot each, with a thin white edge so close ones stay apart
+      ctx.fillStyle = '#ff3b30'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5 * dpr;
       for (const p of places) {
         const [x, y, z] = at(p.lat, p.lon);
         if (z <= 0) continue;
         ctx.globalAlpha = Math.min(1, z * 2.5);
-        ctx.fillStyle = '#fff'; ctx.strokeStyle = '#a259ff'; ctx.lineWidth = 2.2 * dpr;
-        ctx.beginPath(); ctx.arc(x, y, (p.note ? 4.5 : 3.2) * dpr, 0, TAU); ctx.fill(); ctx.stroke();
-        if (!p.note) continue;
-        ctx.strokeStyle = '#fff'; ctx.lineWidth = 3.5 * dpr; ctx.lineJoin = 'round'; // a halo, so the name reads over park pins
-        ctx.strokeText(p.name, x + 9 * dpr, y);
-        ctx.fillStyle = '#1d1d1f';
-        ctx.fillText(p.name, x + 9 * dpr, y);
+        ctx.beginPath(); ctx.arc(x, y, 4 * dpr, 0, TAU); ctx.fill(); ctx.stroke();
       }
       ctx.globalAlpha = 1;
       canvas.dataset.yaw = yaw.toFixed(3);

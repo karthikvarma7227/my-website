@@ -4,10 +4,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import GLOBE from '../js/globe-data.js';
-import PARKS from '../js/parks.js';
 
 const ROOT = new URL('../', import.meta.url).pathname;
-const nps = JSON.parse(readFileSync(ROOT + 'nps.json'));
 const dots = [];
 for (let i = 0; i < GLOBE.dots.length; i += 2) dots.push([GLOBE.dots[i] / 10, GLOBE.dots[i + 1] / 10]);
 const rad = d => d * Math.PI / 180;
@@ -26,14 +24,6 @@ test('globe data: dots sit on land, not in the ocean', () => {
     assert.ok(near(p, 3), name + ' should have a land dot nearby');
   for (const [name, p] of Object.entries({ 'mid Pacific': [0, -140], 'mid Atlantic': [30, -40], 'Indian Ocean': [-30, 80] }))
     assert.ok(!near(p, 4), name + ' should be empty');
-});
-
-test('globe data: every park has coordinates, and visited ones match the map', () => {
-  assert.deepEqual(Object.keys(GLOBE.parks).sort(), PARKS.map(p => p.id).sort());
-  for (const id of nps.visited) {
-    const [lat, lon] = GLOBE.parks[id];
-    assert.ok(lat > -20 && lat < 72 && lon > -180 && lon < -60, id);
-  }
 });
 
 test('globe math: a point turned to face you lands in the middle, the far side is hidden', async () => {
@@ -57,16 +47,6 @@ test('globe math: a point turned to face you lands in the middle, the far side i
   }
 });
 
-test('globe data: India and the USA are the bold dots, nowhere else', () => {
-  const bold = new Set(GLOBE.focus);
-  const boldNear = (p, deg) => GLOBE.focus.some(i => apart(dots[i], p) <= deg);
-  for (const [name, p] of Object.entries({ Delhi: [28.6, 77.2], Bengaluru: [13, 77.6], Dallas: [32.8, -96.8], Chicago: [41.9, -87.6], Anchorage: [61.2, -149.9] }))
-    assert.ok(boldNear(p, 3), name + ' should have a bold dot nearby');
-  for (const [name, p] of Object.entries({ Paris: [48.9, 2.4], Beijing: [39.9, 116.4], 'Mexico City': [19.4, -99.1], Karachi: [24.9, 67], Edmonton: [53.5, -113.5] }))
-    assert.ok(!boldNear(p, 1.5), name + ' should not be bold');
-  assert.ok(bold.size > 500 && bold.size < dots.length / 2, bold.size); // denser on purpose, but still not most of the globe
-});
-
 test('globe math: the tour always turns east, by less than a full turn', async () => {
   const { default: G } = await import('../js/globe.js');
   for (const yaw of [-20, -7, -1, 0, 1.7, 3, 9, 30])
@@ -77,7 +57,7 @@ test('globe math: the tour always turns east, by less than a full turn', async (
     }
 });
 
-test('places.json: real cities with sensible coordinates, no repeats, Dallas is home', () => {
+test('places.json: real cities with sensible coordinates, no repeats', () => {
   const places = JSON.parse(readFileSync(ROOT + 'places.json'));
   assert.ok(Array.isArray(places) && places.length);
   const keys = new Set();
@@ -88,5 +68,4 @@ test('places.json: real cities with sensible coordinates, no repeats, Dallas is 
     assert.ok(!keys.has(key), 'repeated ' + key);
     keys.add(key);
   }
-  assert.deepEqual(places.filter(p => /home/i.test(p.note || '')).map(p => p.name), ['Dallas']);
 });

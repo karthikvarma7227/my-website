@@ -267,20 +267,11 @@ dialog.lightbox p:empty { display: none; }
 @media (max-width: 800px) { .feature { --ix: 7%; --iy: 11%; height: 200svh; } }
 @media (prefers-reduced-motion: reduce) { .feature { height: auto; } .feature .stage { position: relative; } }
 
-/* About: the dotted globe (js/globe.js draws it) beside the list of places */
-.globe-sec { display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(24px, 5vw, 72px); align-items: center; }
-.globe-sec h2 { font-size: clamp(36px, 5vw, 64px); font-weight: 700; letter-spacing: -.04em; line-height: 1; margin: 0 0 28px; }
-#globe { width: 100%; max-width: 560px; aspect-ratio: 1; justify-self: center; touch-action: pan-y; cursor: grab; }
+/* About: the dotted globe (js/globe.js draws it), one red dot per place */
+.globe-sec { text-align: center; }
+.globe-sec h2 { font-size: clamp(36px, 5vw, 64px); font-weight: 700; letter-spacing: -.04em; line-height: 1; margin: 0 0 clamp(8px, 2vw, 20px); }
+#globe { display: block; width: 100%; max-width: 620px; aspect-ratio: 1; margin: 0 auto; touch-action: pan-y; cursor: grab; }
 #globe:active { cursor: grabbing; }
-.places { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
-.places li { display: grid; grid-template-columns: 12px 1fr; column-gap: 14px; }
-.places .k { grid-row: span 2; width: 12px; height: 12px; border-radius: 50%; margin-top: 7px; }
-.k.place { background: #fff; box-shadow: inset 0 0 0 2.5px #a259ff; }
-.k.park { background: var(--accent); }
-.places b { font-weight: 600; }
-.places li > span { color: var(--soft); font-size: 15px; }
-.places a { color: var(--accent); }
-@media (max-width: 800px) { .globe-sec { grid-template-columns: 1fr; } }
 
 button.link { border: 0; background: none; padding: 0; margin: 0 0 22px; font: 500 15px/1.4 inherit; font-family: inherit; color: var(--ink); border-bottom: 1px solid currentColor; cursor: pointer; }
 

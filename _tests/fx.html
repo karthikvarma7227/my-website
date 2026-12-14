@@ -56,7 +56,6 @@
     };
 
     async function run() {
-      const nps = await (await fetch('../nps.json', { cache: 'no-store' })).json();
       try {
         // ---- Home: the name blows into dust as you scroll away ----
         let [w, d] = await load('../index.html');
@@ -101,10 +100,8 @@
         await until(() => globe && painted(globe), 4000);
         check('about: globe draws', !!globe && painted(globe));
         const myPlaces = await (await fetch('../places.json', { cache: 'no-cache' })).json();
-        check('about: one pin per visited park plus each place in places.json', globe?.dataset.pins === String(nps.visited.length + myPlaces.length), globe?.dataset.pins);
-        const rows = [...d.querySelectorAll('#places li')].map(li => li.textContent);
-        check('about: places listed from places.json, home first', rows.length >= 2 && /^Dallas, TexasHome today/.test(rows[0]) && /national parks/.test(rows.at(-1)), rows);
-        check('about: Punjab is shown as where I studied, not as home', rows.some(r => /Punjab.*B\.Tech/.test(r)) && !rows.some(r => /Punjab.*Home/i.test(r)), rows);
+        check('about: one red dot per place in places.json', globe?.dataset.places === String(myPlaces.length), globe?.dataset.places);
+        check('about: just the globe, no list beside it', !d.getElementById('places') && !d.getElementById('park-n'));
         if (globe) {
           globe.scrollIntoView();
           const india = w.Globe.eastTo(+globe.dataset.yaw, 79);
