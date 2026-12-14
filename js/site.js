@@ -180,7 +180,7 @@ const bar = document.querySelector('.bar');
 const heroImg = document.querySelector('.hero > img');
 const drift = document.querySelector('.hero .txt, .page-hero .wrap');
 // Big photo sections that grow to full width as you scroll through them (CSS reads --s, 0 to 1)
-const features = calm ? [] : [...document.querySelectorAll('.feature, .laptop')];
+const features = calm ? [] : [...document.querySelectorAll('.feature')];
 bar.classList.add('fixed');
 let lastY = scrollY, ticking = false;
 const onScroll = () => {

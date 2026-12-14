@@ -10,7 +10,7 @@
   </style>
 </head>
 <body>
-  <!-- Tests the four effects on the real pages: Home (dust headline, glass carousel), Work (laptop), About (globe).
+  <!-- Tests the four effects on the real pages: Home (dust headline, glass carousel), Work (impact numbers), About (globe).
        Written before the effects exist, so it fails until they are built. Serve the site folder and open this page. -->
   <h1>Effects test</h1>
   <p id="summary">Running…</p>
@@ -86,20 +86,10 @@
         check('carousel: back turns on after moving', prev?.disabled === false);
         await fits('../index.html', [320, 375]);
 
-        // ---- Work: a laptop opens and zooms into the impact numbers ----
+        // ---- Work: the laptop was removed; the impact numbers are a plain section again ----
         [w, d] = await load('../work.html', 375, 812);
-        const lap = d.querySelector('.laptop'), lid = lap?.querySelector('.lid'), screen = lap?.querySelector('.screen');
-        check('work: laptop section with lid and screen', !!lap && !!lid && !!screen);
-        check('work: the impact numbers live on the screen', screen?.querySelectorAll('.numbers > div').length === 4, screen?.querySelectorAll('.numbers > div').length);
-        check('work: no brand names on the laptop', !/macbook|apple/i.test(lap?.textContent || ''));
-        if (lap) {
-          await scrollTo(w, lap.offsetTop - w.innerHeight);
-          const closed = w.getComputedStyle(lid).transform;
-          await scrollTo(w, lap.offsetTop + lap.offsetHeight - w.innerHeight);
-          const open = w.getComputedStyle(lid).transform, r = screen.getBoundingClientRect();
-          check('work: lid starts closed and ends open', closed !== open && (open === 'none' || /^matrix\(/.test(open) || open.startsWith('matrix3d(1, 0, 0, 0, 0, 1,')), [closed, open]);
-          check('work: screen fills the view once open', r.width >= w.innerWidth * .9 && r.left > -2, [r.left, r.width, w.innerWidth]);
-        }
+        check('work: no laptop left', !d.querySelector('.laptop'));
+        check('work: four impact numbers', d.querySelectorAll('main .numbers > div').length === 4);
         await fits('../work.html', [320, 375, 768]);
 
         // ---- About: a dotted globe you can spin ----
