@@ -243,7 +243,7 @@ function renderEditor() {
       make('div', { className: 'ph-img' }, thumb(it.url || IMG + it.image, it.caption), make('span', { className: 'badge', textContent: i === 0 ? 'Main' : it.b64 ? 'New' : String(i + 1) })),
       make('div', { className: 'ph-fields' }, field('Caption', cap), field('Story', story), field('Credit', credit)),
       make('div', { className: 'ph-actions' },
-        btn('main', '★ Make main', 'Make this the main photo', () => move(0), i === 0),
+        btn('main', 'Make main', 'Make this the main photo', () => move(0), i === 0),
         btn('up', '↑', 'Move up', () => move(i - 1), i === 0),
         btn('down', '↓', 'Move down', () => move(i + 1), i === n - 1),
         btn('del', 'Delete', 'Delete this photo', () => { if (it.url) URL.revokeObjectURL(it.url); ed.items.splice(i, 1); renderEditor(); })));

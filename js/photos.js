@@ -10,7 +10,7 @@ function formatDate(iso) {
 }
 
 function metaText(post) {
-  return [post.location && '📍 ' + post.location, post.date && formatDate(post.date)].filter(Boolean).join('  ·  ');
+  return [post.location, post.date && formatDate(post.date)].filter(Boolean).join('  ·  ');
 }
 
 function photoCard(post, onOpen) {

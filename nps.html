@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><!-- loads without holding up the page -->
   <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
-  <link rel="stylesheet" href="css/style.css?v=19">
+  <link rel="stylesheet" href="css/style.css?v=20">
   <script type="speculationrules">{"prerender": [{"where": {"and": [{"href_matches": "/*"}, {"not": {"href_matches": "/admin*"}}, {"not": {"href_matches": "/*.pdf"}}]}, "eagerness": "moderate"}]}</script>
 </head>
 <body>
@@ -57,7 +57,7 @@
       <div class="stage">
         <figure><img src="images/nps-me.jpg" alt="Karthik looking out over a painted desert, wearing a T-shirt with a map of the U.S. national parks" loading="lazy" decoding="async"></figure>
         <div class="copy">
-          <h2><span id="me-done">37</span> down.<br><span class="grad"><span id="me-left">27</span> to go.</span></h2>
+          <h2><span id="me-done">37</span> down.<br><span class="hl"><span id="me-left">27</span> to go.</span></h2>
           <p>The map on the back has all 64. I'm checking them off one trip at a time.</p>
         </div>
       </div>
@@ -84,10 +84,10 @@
     <div class="info"><p class="cap"></p><p class="meta"></p><p class="story"></p><p class="credit"></p></div>
   </dialog>
 
-  <script src="js/site.js?v=19"></script>
-  <script src="js/parks.js?v=19"></script>
-  <script src="js/nps-model.js?v=19"></script>
-  <script src="js/photos.js?v=19"></script>
+  <script src="js/site.js?v=20"></script>
+  <script src="js/parks.js?v=20"></script>
+  <script src="js/nps-model.js?v=20"></script>
+  <script src="js/photos.js?v=20"></script>
   <script>
     // Builds the map, stats, park list and albums from js/parks.js (where the parks are) and nps.json (where I've been, and photos).
     const el = id => document.getElementById(id);
