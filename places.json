@@ -47,5 +47,12 @@
     "country": "India",
     "lat": 12.84,
     "lon": 79.7
+  },
+  {
+    "name": "Vellore",
+    "region": "Tamil Nadu",
+    "country": "India",
+    "lat": 12.92,
+    "lon": 79.13
   }
 ]
