@@ -26,5 +26,12 @@
     "country": "India",
     "lat": 12.23,
     "lon": 79.07
+  },
+  {
+    "name": "Coimbatore",
+    "region": "Tamil Nadu",
+    "country": "India",
+    "lat": 11.01,
+    "lon": 76.97
   }
 ]
