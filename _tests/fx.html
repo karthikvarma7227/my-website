@@ -65,8 +65,10 @@
         check('home: dust canvas is hidden from screen readers', dust?.getAttribute('aria-hidden') === 'true');
         check('home: at the top the name shows, no dust', w.getComputedStyle(h1).opacity === '1' && (!dust || !painted(dust)), w.getComputedStyle(h1).opacity);
         await scrollTo(w, w.innerHeight * .4);
+        await until(() => painted(dust) && +w.getComputedStyle(h1).opacity < .1, 1500); // the scroll handler waits for the next frame
         check('home: scrolling turns the name into dust', !!dust && painted(dust) && +w.getComputedStyle(h1).opacity < .1, w.getComputedStyle(h1).opacity);
         await scrollTo(w, 0);
+        await until(() => w.getComputedStyle(h1).opacity === '1', 1500);
         check('home: scrolling back brings the name back', w.getComputedStyle(h1).opacity === '1');
 
         // ---- Home: park photos in a glass carousel ----
@@ -98,11 +100,16 @@
         check('about: globe canvas, hidden from screen readers', globe?.getAttribute('aria-hidden') === 'true');
         await until(() => globe && painted(globe), 4000);
         check('about: globe draws', !!globe && painted(globe));
-        check('about: one pin per visited park plus my 3 places', globe?.dataset.pins === String(nps.visited.length + 3), globe?.dataset.pins);
-        const places = d.querySelectorAll('#places li');
-        check('about: places also listed as text', places.length >= 4, places.length);
+        const myPlaces = await (await fetch('../places.json', { cache: 'no-cache' })).json();
+        check('about: one pin per visited park plus each place in places.json', globe?.dataset.pins === String(nps.visited.length + myPlaces.length), globe?.dataset.pins);
+        const rows = [...d.querySelectorAll('#places li')].map(li => li.textContent);
+        check('about: places listed from places.json, home first', rows.length >= 2 && /^Dallas, TexasHome today/.test(rows[0]) && /national parks/.test(rows.at(-1)), rows);
+        check('about: Punjab is shown as where I studied, not as home', rows.some(r => /Punjab.*B\.Tech/.test(r)) && !rows.some(r => /Punjab.*Home/i.test(r)), rows);
         if (globe) {
           globe.scrollIntoView();
+          const india = w.Globe.eastTo(+globe.dataset.yaw, 79);
+          await until(() => Math.abs(+globe.dataset.yaw - india) < .05, 12000);
+          check('about: globe rests on the USA, then glides east to India', Math.abs(+globe.dataset.yaw - india) < .05, [globe.dataset.yaw, india]);
           const r = globe.getBoundingClientRect(), yaw0 = +globe.dataset.yaw;
           const at = (type, x) => globe.dispatchEvent(new w.PointerEvent(type, { bubbles: true, pointerId: 1, isPrimary: true, clientX: x, clientY: r.top + r.height / 2 }));
           at('pointerdown', r.left + r.width * .3); at('pointermove', r.left + r.width * .5); at('pointermove', r.left + r.width * .7); at('pointerup', r.left + r.width * .7);

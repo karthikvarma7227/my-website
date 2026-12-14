@@ -1,0 +1,26 @@
+[
+  {
+    "name": "Dallas",
+    "region": "Texas",
+    "country": "United States",
+    "lat": 32.78,
+    "lon": -96.8,
+    "note": "Home today"
+  },
+  {
+    "name": "Newark",
+    "region": "Delaware",
+    "country": "United States",
+    "lat": 39.68,
+    "lon": -75.75,
+    "note": "M.S., University of Delaware"
+  },
+  {
+    "name": "Phagwara",
+    "region": "Punjab",
+    "country": "India",
+    "lat": 31.22,
+    "lon": 75.77,
+    "note": "B.Tech, Lovely Professional University"
+  }
+]

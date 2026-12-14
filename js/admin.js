@@ -400,6 +400,69 @@ function renderPages() {
   }));
 }
 
+// ---- Places on the About page globe ----
+// City search by Open-Meteo (free, no key; GeoNames data, CC BY 4.0). One request per search, not per keystroke.
+const label = p => [p.name, ['United States', 'India'].includes(p.country) ? p.region : p.country].filter(Boolean).join(', ');
+const sameCity = (a, b) => a.name === b.name && a.region === b.region && a.country === b.country;
+
+// "Austin" or "Austin, Texas": the part after the comma ranks matching states or countries first; India and the USA come next
+async function findCity(text) {
+  const [name, ...rest] = text.split(',').map(s => s.trim());
+  let hint = rest.join(' ').toLowerCase();
+  if (['usa', 'us', 'america'].includes(hint)) hint = 'united states';
+  if (name.length < 2) return [];
+  const res = await fetch('https://geocoding-api.open-meteo.com/v1/search?count=10&language=en&format=json&name=' + encodeURIComponent(name));
+  if (!res.ok) throw new Error(`City search failed (${res.status}). Try again in a minute.`);
+  const { results = [] } = await res.json();
+  const score = r => (hint && [r.admin1, r.country].some(x => x?.toLowerCase().startsWith(hint)) ? 2 : 0) + (['IN', 'US'].includes(r.country_code) ? 1 : 0);
+  return results
+    .filter(r => r.name && Math.abs(r.latitude) <= 90 && Math.abs(r.longitude) <= 180)
+    .map((r, i) => ({ r, i, s: score(r) })).sort((a, b) => b.s - a.s || a.i - b.i).slice(0, 5)
+    .map(({ r }) => ({ name: r.name, region: r.admin1 || '', country: r.country || '', lat: +r.latitude.toFixed(2), lon: +r.longitude.toFixed(2) }));
+}
+
+async function renderPlaces() {
+  const { data: places } = await readJson('places.json');
+  $('pl-count').textContent = places.length ? `(${places.length})` : '';
+  $('pl-list').replaceChildren(...places.map(p => {
+    const del = make('button', { type: 'button', className: 'btn danger small', textContent: 'Remove' });
+    del.addEventListener('click', async () => {
+      if (!confirm(`Remove ${label(p)} from the globe?`)) return;
+      del.disabled = true;
+      busy(true);
+      try {
+        await commitJson('places.json', list => list.filter(x => !sameCity(x, p)), `Remove place: ${label(p)}`);
+        toast('Removed. The site updates in about a minute.');
+        await renderPlaces();
+      } catch (e) { toast(e.message, true); del.disabled = false; }
+      finally { busy(false); }
+    });
+    return make('li', { className: 'panel place' },
+      make('div', {}, make('p', { className: 'cap', textContent: label(p) }), make('p', { className: 'muted', textContent: p.note || 'A dot on the globe, listed under “Also been to”' })), del);
+  }));
+  if (!places.length) $('pl-list').append(make('li', { className: 'none', textContent: 'No places yet.' }));
+}
+
+async function addPlace(city, picks) {
+  const note = $('pl-note').value.trim(), place = note ? { ...city, note } : city, st = $('pl-status');
+  picks.forEach(b => b.disabled = true);
+  busy(true);
+  try {
+    setStatus('Saving…', false, st);
+    await commitJson('places.json', list => {
+      if (list.some(x => sameCity(x, place))) throw new Error(`${label(place)} is already on your list.`);
+      return [...list, place];
+    }, `Add place: ${label(place)}`);
+    $('place-form').reset();
+    $('pl-results').replaceChildren();
+    setStatus(`Added ${label(place)}. The globe shows it in about a minute.`, false, st);
+    await renderPlaces();
+  } catch (e) {
+    setStatus(e.message, true, st);
+    picks.forEach(b => b.disabled = false);
+  } finally { busy(false); }
+}
+
 // ---- tabs, sign in, sign out ----
 function selectTab(name) {
   for (const t of $('tabs').querySelectorAll('[role=tab]')) {
@@ -421,10 +484,11 @@ $('tabs').addEventListener('keydown', e => {
 async function showApp(signedIn) {
   $('login').hidden = signedIn;
   $('app').hidden = !signedIn;
-  $('hello').textContent = signedIn ? 'Parks, photos and page images. Changes go live in about a minute.' : 'Sign in to manage the site.';
+  $('hello').textContent = signedIn ? 'Parks, photos, places and page images. Changes go live in about a minute.' : 'Sign in to manage the site.';
   if (!signedIn) return;
   renderPages();
   renderPosts().catch(e => setStatus(e.message, true));
+  renderPlaces().catch(e => setStatus(e.message, true, $('pl-status')));
   try {
     state.nps = (await readJson('nps.json')).data;
     renderParks();
@@ -523,6 +587,27 @@ $('post-form').addEventListener('submit', async e => {
     btn.disabled = false;
     busy(false);
   }
+});
+
+$('place-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = $('pl-find'), st = $('pl-status');
+  btn.disabled = true;
+  $('pl-results').replaceChildren();
+  setStatus('Looking up…', false, st);
+  try {
+    const found = await findCity($('pl-city').value);
+    if (!found.length) return setStatus('No city by that name. Check the spelling, or try the nearest bigger city.', true, st);
+    setStatus('Which one? Tap it to add it.', false, st);
+    const picks = found.map(c => {
+      const b = make('button', { type: 'button', className: 'btn pick' }, make('b', { textContent: c.name }), make('span', { className: 'muted', textContent: [c.region, c.country].filter(Boolean).join(', ') }));
+      b.addEventListener('click', () => addPlace(c, picks));
+      return b;
+    });
+    $('pl-results').replaceChildren(...picks.map(b => make('li', {}, b)));
+  } catch (err) {
+    setStatus(err.name === 'TypeError' ? "Couldn't reach the city search. Check your connection and try again." : err.message, true, st);
+  } finally { btn.disabled = false; }
 });
 
 // Don't lose unsaved park edits or an upload in progress by closing the tab

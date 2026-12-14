@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=12">
+  <link rel="stylesheet" href="css/style.css?v=13">
 </head>
 <body>
   <header class="hero page">
@@ -35,9 +35,9 @@
         <p class="label">Places</p>
         <h2>Where I've been.</h2>
         <ul class="places" id="places">
-          <li><i class="k place"></i><b>Punjab, India</b><span>B.Tech, Lovely Professional University</span></li>
-          <li><i class="k place"></i><b>Delaware</b><span>M.S., University of Delaware</span></li>
           <li><i class="k place"></i><b>Dallas, Texas</b><span>Home today</span></li>
+          <li><i class="k place"></i><b>Newark, Delaware</b><span>M.S., University of Delaware</span></li>
+          <li><i class="k place"></i><b>Phagwara, Punjab</b><span>B.Tech, Lovely Professional University</span></li>
           <li><i class="k park"></i><b><span id="park-n">37</span> national parks</b><span>One blue dot each. <a href="/nps">See the map →</a></span></li>
         </ul>
       </div>
@@ -72,26 +72,35 @@
 
     <footer><span>© <span id="year"></span> Karthik Varma Pusapati</span><span>Dallas, TX</span></footer>
   </main>
-  <script src="js/site.js?v=12"></script>
-  <script src="js/globe-data.js?v=12"></script>
-  <script src="js/globe.js?v=12"></script>
+  <script src="js/site.js?v=13"></script>
+  <script src="js/globe-data.js?v=13"></script>
+  <script src="js/globe.js?v=13"></script>
   <script>
-    // My places in order (joined by arcs), then a pin for every park in nps.json's visited list
-    const places = [
-      { name: 'Punjab', lat: 31.25, lon: 75.7 },
-      { name: 'Delaware', lat: 39.68, lon: -75.75 },
-      { name: 'Dallas', lat: 32.78, lon: -96.8 }
-    ];
-    const show = visited => {
+    // My places come from places.json (edited in the admin's Places tab), parks from nps.json's visited list.
+    // Places with a note get their own line and a name on the globe; the rest share one line.
+    const label = p => [p.name, ['United States', 'India'].includes(p.country) ? p.region : p.country].filter(Boolean).join(', ');
+    const row = (title, text) => {
+      const li = document.createElement('li'), b = document.createElement('b'), span = document.createElement('span');
+      b.textContent = title; span.textContent = text;
+      li.append(Object.assign(document.createElement('i'), { className: 'k place' }), b, span);
+      return li;
+    };
+    const get = f => fetch(f, { cache: 'no-cache' }).then(r => r.ok ? r.json() : Promise.reject(r.status));
+    Promise.all([get('places.json').catch(() => null), get('nps.json').then(d => d.visited, () => [])]).then(([places, visited]) => {
+      const list = document.getElementById('places');
+      if (places) {
+        const rest = places.filter(p => !p.note);
+        list.replaceChildren(...places.filter(p => p.note).map(p => row(label(p), p.note)),
+          ...(rest.length ? [row('Also been to', rest.map(label).join(' · '))] : []), list.lastElementChild);
+      }
       document.getElementById('park-n').textContent = visited.length;
       Globe.mount(document.getElementById('globe'), {
-        dots: GLOBE.dots, places, start: [28, -60],
+        dots: GLOBE.dots, focus: GLOBE.focus, places: places || [],
+        stops: [[39, -98], [22, 79]], // the USA, then India
         pins: visited.map(id => GLOBE.parks[id]).filter(Boolean),
         calm: matchMedia('(prefers-reduced-motion: reduce)').matches
       });
-    };
-    fetch('nps.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : Promise.reject(r.status))
-      .then(d => show(d.visited), () => show([]));
+    });
   </script>
 </body>
 </html>

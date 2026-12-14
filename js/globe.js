@@ -1,11 +1,11 @@
-// The dotted globe on the About page: land as dots, a pin per visited park, and my places joined by arcs.
-// Drag (or swipe sideways) to spin it; it turns slowly on its own while on screen.
-// The math (project, facing) is checked by _tests/globe.test.mjs; loads as window.Globe in a browser.
+// The dotted globe on the About page: land as dots (India and the USA bolder), a pin per visited park, and my places.
+// It glides between its stops (the USA, then India) and rests on each; drag (or swipe sideways) to spin it yourself.
+// The math (project, facing, eastTo) is checked by _tests/globe.test.mjs; loads as window.Globe in a browser.
 (function (root, make) {
   if (typeof module === 'object' && module.exports) module.exports = make();
   else root.Globe = make();
 })(this, function () {
-  const D = Math.PI / 180;
+  const D = Math.PI / 180, TAU = 2 * Math.PI;
 
   // A point on the unit sphere after turning the globe by yaw (around the poles) and tilt (toward you), both radians.
   // x is right, y is down, z > 0 faces you.
@@ -17,41 +17,32 @@
   }
   // The yaw and tilt that put lat/lon in the middle
   const facing = (lat, lon) => [-lon * D, lat * D];
+  // The yaw that faces lon, reached by turning east (yaw going down) less than a full turn from yaw
+  const eastTo = (yaw, lon) => { let t = -lon * D; while (t > yaw) t -= TAU; while (t <= yaw - TAU) t += TAU; return t; };
 
-  // Points along the great circle from a to b, lifted off the surface in the middle
-  function arc(a, b, steps = 40) {
-    const v = ([lat, lon]) => { const p = lat * D, l = lon * D; return [Math.cos(p) * Math.sin(l), Math.sin(p), Math.cos(p) * Math.cos(l)]; };
-    const A = v(a), B = v(b), w = Math.acos(A[0] * B[0] + A[1] * B[1] + A[2] * B[2]), out = [];
-    for (let i = 0; i <= steps; i++) {
-      const t = i / steps, s1 = Math.sin((1 - t) * w) / Math.sin(w), s2 = Math.sin(t * w) / Math.sin(w);
-      const [x, y, z] = [0, 1, 2].map(k => A[k] * s1 + B[k] * s2);
-      out.push([Math.asin(y) / D, Math.atan2(x, z) / D, 1 + .05 * Math.sin(Math.PI * t) * w]);
-    }
-    return out;
-  }
-
-  function mount(canvas, { dots, pins, places, start, calm }) {
+  function mount(canvas, { dots, focus = [], pins, places, stops, calm }) {
     const ctx = canvas.getContext('2d');
-    const AUTO = calm ? 0 : .0022;
-    let [yaw, tilt] = facing(start[0], start[1]), vel = AUTO, drag = null, visible = true, raf = 0, size = 0, dpr = 1;
-    const arcs = places.slice(1).map((p, i) => arc([places[i].lat, places[i].lon], [p.lat, p.lon]));
+    const bold = new Uint8Array(dots.length / 2);
+    for (const i of focus) bold[i] = 1;
+    let [yaw, tilt] = facing(...stops[0]), stop = 0, rest = 0;
+    let target = [yaw, tilt], vel = 0, drag = null, visible = true, raf = 0, size = 0, dpr = 1;
     canvas.dataset.pins = pins.length + places.length;
 
     function draw() {
       const r = size / 2 * .9, c = size / 2;
-      const at = (lat, lon, lift = 1) => { const [x, y, z] = project(lat, lon, yaw, tilt); return [c + x * r * lift, c + y * r * lift, z]; };
+      const at = (lat, lon) => { const [x, y, z] = project(lat, lon, yaw, tilt); return [c + x * r, c + y * r, z]; };
       ctx.clearRect(0, 0, size, size);
       const g = ctx.createRadialGradient(c - r * .35, c - r * .4, r * .05, c, c, r);
       g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#e4e4ea');
       ctx.fillStyle = g;
-      ctx.beginPath(); ctx.arc(c, c, r, 0, 2 * Math.PI); ctx.fill();
+      ctx.beginPath(); ctx.arc(c, c, r, 0, TAU); ctx.fill();
 
-      const s = 1.7 * dpr;
       ctx.fillStyle = '#1d1d1f';
       for (let i = 0; i < dots.length; i += 2) {
         const [x, y, z] = at(dots[i] / 10, dots[i + 1] / 10);
         if (z <= 0) continue;
-        ctx.globalAlpha = .12 + .5 * z;
+        const b = bold[i / 2], s = (b ? 1.9 : 1.6) * dpr;
+        ctx.globalAlpha = b ? .35 + .65 * z : .1 + .4 * z;
         ctx.fillRect(x - s / 2, y - s / 2, s, s);
       }
       ctx.fillStyle = '#0071e3';
@@ -59,28 +50,20 @@
         const [x, y, z] = at(lat, lon);
         if (z <= 0) continue;
         ctx.globalAlpha = .4 + .6 * z;
-        ctx.beginPath(); ctx.arc(x, y, 2.6 * dpr, 0, 2 * Math.PI); ctx.fill();
+        ctx.beginPath(); ctx.arc(x, y, 2.6 * dpr, 0, TAU); ctx.fill();
       }
-      ctx.globalAlpha = 1;
-      ctx.strokeStyle = '#a259ff'; ctx.lineWidth = 1.6 * dpr; ctx.lineCap = 'round';
-      for (const line of arcs) {
-        ctx.beginPath();
-        let on = false;
-        for (const [lat, lon, lift] of line) {
-          const [x, y, z] = at(lat, lon, lift);
-          if (z > -.05) on ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
-          on = z > -.05;
-        }
-        ctx.stroke();
-      }
+      // My places: a ring each; the ones with a note also get their name
       ctx.font = `600 ${12 * dpr}px -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif`;
       ctx.textBaseline = 'middle';
       for (const p of places) {
         const [x, y, z] = at(p.lat, p.lon);
         if (z <= 0) continue;
         ctx.globalAlpha = Math.min(1, z * 2.5);
-        ctx.fillStyle = '#fff'; ctx.strokeStyle = '#a259ff'; ctx.lineWidth = 2.4 * dpr;
-        ctx.beginPath(); ctx.arc(x, y, 4.5 * dpr, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fff'; ctx.strokeStyle = '#a259ff'; ctx.lineWidth = 2.2 * dpr;
+        ctx.beginPath(); ctx.arc(x, y, (p.note ? 4.5 : 3.2) * dpr, 0, TAU); ctx.fill(); ctx.stroke();
+        if (!p.note) continue;
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 3.5 * dpr; ctx.lineJoin = 'round'; // a halo, so the name reads over park pins
+        ctx.strokeText(p.name, x + 9 * dpr, y);
         ctx.fillStyle = '#1d1d1f';
         ctx.fillText(p.name, x + 9 * dpr, y);
       }
@@ -88,15 +71,31 @@
       canvas.dataset.yaw = yaw.toFixed(3);
     }
 
-    function frame() {
-      raf = 0;
-      if (!drag) {
-        yaw += vel;
-        vel += (AUTO - vel) * .04;
-        if (Math.abs(vel - AUTO) < 1e-5) vel = AUTO;
+    // Glide to the current stop, rest there, then move on (always turning east, so it keeps going round)
+    function tour(now) {
+      const dy = target[0] - yaw, dt = target[1] - tilt;
+      if (Math.abs(dy) < .002 && Math.abs(dt) < .002) {
+        if (!rest) rest = now;
+        if (now - rest < 3500) return false;
+        stop = (stop + 1) % stops.length;
+        target = [eastTo(yaw, stops[stop][1]), stops[stop][0] * D];
+        rest = 0;
       }
-      draw();
-      if (visible && (vel || drag)) raf = requestAnimationFrame(frame);
+      yaw += Math.max(-.025, Math.min(.025, dy * .05));
+      tilt += dt * .05;
+      return true;
+    }
+
+    function frame(now) {
+      raf = 0;
+      let moved = !!drag;
+      if (!drag && Math.abs(vel) > .0004) { yaw += vel; vel *= .94; moved = true; } // coast after a flick
+      else if (!drag) {
+        if (vel) { vel = 0; target = [eastTo(yaw, stops[stop][1]), stops[stop][0] * D]; rest = 0; } // pick the tour back up from here
+        if (!calm) moved = tour(now) || moved;
+      }
+      if (moved) draw();
+      if (visible && (!calm || drag || vel)) raf = requestAnimationFrame(frame);
     }
     const kick = () => { if (!raf && visible) raf = requestAnimationFrame(frame); };
 
@@ -110,6 +109,7 @@
     // Sideways drags spin; on phones up-and-down still scrolls the page (touch-action: pan-y in the CSS)
     canvas.addEventListener('pointerdown', e => {
       drag = { x: e.clientX, y: e.clientY };
+      vel = 0;
       try { canvas.setPointerCapture(e.pointerId); } catch {}
       kick();
     });
@@ -118,7 +118,7 @@
       const k = 2 / Math.max(1, canvas.clientWidth), dx = (e.clientX - drag.x) * k, dy = (e.clientY - drag.y) * k;
       yaw += dx;
       tilt = Math.max(-1, Math.min(1, tilt + dy));
-      vel = dx * .6;
+      vel = dx * .6 || 1e-9; // never exactly 0, so the tour restarts from here after letting go
       drag = { x: e.clientX, y: e.clientY };
       draw();
     });
@@ -133,5 +133,5 @@
     kick();
   }
 
-  return { project, facing, mount };
+  return { project, facing, eastTo, mount };
 });

@@ -49,6 +49,7 @@ body.busy { cursor: progress; }
 .seg button { flex: none; border: 0; background: transparent; color: var(--ink); font: 500 15px/1 var(--font); padding: 10px 16px; border-radius: 9px; cursor: pointer; transition: background .2s, box-shadow .2s; white-space: nowrap; }
 .seg button[aria-selected=true], .seg button[aria-pressed=true] { background: #fff; box-shadow: 0 1px 3px #00000021, 0 1px 1px #0000000d; font-weight: 600; }
 .seg.small button { font-size: 14px; padding: 8px 12px; }
+@media (max-width: 420px) { #tabs button { font-size: 14px; padding: 10px 8px; } }
 .tabbar .btn.ghost { background: #ffffffcc; -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
 
 /* Parks overview and toolbar */
@@ -106,6 +107,14 @@ body.busy { cursor: progress; }
 .post p { margin: 0; overflow-wrap: anywhere; }
 .post .cap { font-weight: 600; }
 .post .muted { font-size: 14px; }
+/* Places: your list, and the city matches to pick from */
+.place { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 12px 14px; border-radius: 18px; }
+.place p { margin: 0; overflow-wrap: anywhere; }
+.place .cap { font-weight: 600; }
+.place .muted { font-size: 14px; }
+.small-print { font-size: 13px; margin: 0 0 14px; }
+.pl-results { list-style: none; padding: 0; margin: 0 0 14px; display: grid; gap: 8px; }
+.btn.pick { width: 100%; justify-content: flex-start; gap: 8px; text-align: left; flex-wrap: wrap; border-radius: 14px; }
 
 /* Page photos tab */
 .pages { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }

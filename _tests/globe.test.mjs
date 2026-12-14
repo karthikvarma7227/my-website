@@ -56,3 +56,37 @@ test('globe math: a point turned to face you lands in the middle, the far side i
     assert.ok(Math.abs(Math.hypot(...p) - 1) < 1e-9);
   }
 });
+
+test('globe data: India and the USA are the bold dots, nowhere else', () => {
+  const bold = new Set(GLOBE.focus);
+  const boldNear = (p, deg) => GLOBE.focus.some(i => apart(dots[i], p) <= deg);
+  for (const [name, p] of Object.entries({ Delhi: [28.6, 77.2], Bengaluru: [13, 77.6], Dallas: [32.8, -96.8], Chicago: [41.9, -87.6], Anchorage: [61.2, -149.9] }))
+    assert.ok(boldNear(p, 3), name + ' should have a bold dot nearby');
+  for (const [name, p] of Object.entries({ Paris: [48.9, 2.4], Beijing: [39.9, 116.4], 'Mexico City': [19.4, -99.1], Karachi: [24.9, 67], Edmonton: [53.5, -113.5] }))
+    assert.ok(!boldNear(p, 1.5), name + ' should not be bold');
+  assert.ok(bold.size > 500 && bold.size < dots.length / 2, bold.size); // denser on purpose, but still not most of the globe
+});
+
+test('globe math: the tour always turns east, by less than a full turn', async () => {
+  const { default: G } = await import('../js/globe.js');
+  for (const yaw of [-20, -7, -1, 0, 1.7, 3, 9, 30])
+    for (const lon of [-98, 79, 0, 180, -180]) {
+      const t = G.eastTo(yaw, lon);
+      assert.ok(t <= yaw && t > yaw - 2 * Math.PI, [yaw, lon, t]);
+      assert.ok(Math.abs(G.project(0, lon, t, 0)[0]) < 1e-9, 'faces lon ' + lon);
+    }
+});
+
+test('places.json: real cities with sensible coordinates, no repeats, Dallas is home', () => {
+  const places = JSON.parse(readFileSync(ROOT + 'places.json'));
+  assert.ok(Array.isArray(places) && places.length);
+  const keys = new Set();
+  for (const p of places) {
+    assert.ok(typeof p.name === 'string' && p.name && typeof p.country === 'string', JSON.stringify(p));
+    assert.ok(Math.abs(p.lat) <= 90 && Math.abs(p.lon) <= 180, p.name);
+    const key = [p.name, p.region, p.country].join('|');
+    assert.ok(!keys.has(key), 'repeated ' + key);
+    keys.add(key);
+  }
+  assert.deepEqual(places.filter(p => /home/i.test(p.note || '')).map(p => p.name), ['Dallas']);
+});

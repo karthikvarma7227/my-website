@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=12">
-  <link rel="stylesheet" href="css/admin.css?v=12">
+  <link rel="stylesheet" href="css/style.css?v=13">
+  <link rel="stylesheet" href="css/admin.css?v=13">
 </head>
 <body class="adm">
   <header class="page-hero">
@@ -40,8 +40,9 @@
     <div id="app" hidden>
       <div class="tabbar">
         <div class="seg" id="tabs" role="tablist" aria-label="Sections">
-          <button type="button" role="tab" id="t-parks" data-tab="parks" aria-controls="tab-parks" aria-selected="true">National parks</button>
+          <button type="button" role="tab" id="t-parks" data-tab="parks" aria-controls="tab-parks" aria-selected="true">Parks</button>
           <button type="button" role="tab" id="t-posts" data-tab="posts" aria-controls="tab-posts" aria-selected="false" tabindex="-1">Photography</button>
+          <button type="button" role="tab" id="t-places" data-tab="places" aria-controls="tab-places" aria-selected="false" tabindex="-1">Places</button>
           <button type="button" role="tab" id="t-pages" data-tab="pages" aria-controls="tab-pages" aria-selected="false" tabindex="-1">Page photos</button>
         </div>
         <button class="btn ghost small" id="logout" type="button">Sign out</button>
@@ -96,6 +97,30 @@
         </div>
       </section>
 
+      <!-- Places on the About page globe -->
+      <section id="tab-places" class="tab" role="tabpanel" aria-labelledby="t-places" hidden>
+        <div class="two">
+          <form class="panel" id="place-form">
+            <h2>Add a place</h2>
+            <label class="field">City
+              <input id="pl-city" maxlength="100" required autocomplete="off" placeholder="e.g. Hyderabad, or Austin, Texas">
+            </label>
+            <label class="field">Note
+              <input id="pl-note" maxlength="80" placeholder="Optional, e.g. Hometown">
+            </label>
+            <p class="muted small-print">Places with a note get their own line on the About page and their name on the globe.</p>
+            <button class="btn primary wide" id="pl-find" type="submit">Find city</button>
+            <p class="status" id="pl-status" aria-live="polite"></p>
+            <ul class="pl-results" id="pl-results"></ul>
+            <p class="muted small-print">City search by Open-Meteo, using GeoNames data.</p>
+          </form>
+          <div>
+            <h2>Your places <span class="muted" id="pl-count"></span></h2>
+            <ul class="post-list" id="pl-list"></ul>
+          </div>
+        </div>
+      </section>
+
       <!-- The big photos on Home, Work and About -->
       <section id="tab-pages" class="tab" role="tabpanel" aria-labelledby="t-pages" hidden>
         <div class="pages" id="pages"></div>
@@ -125,8 +150,8 @@
 
   <div class="toasts" id="toasts"></div>
 
-  <script src="js/parks.js?v=12"></script>
-  <script src="js/nps-model.js?v=12"></script>
-  <script src="js/admin.js?v=12"></script>
+  <script src="js/parks.js?v=13"></script>
+  <script src="js/nps-model.js?v=13"></script>
+  <script src="js/admin.js?v=13"></script>
 </body>
 </html>

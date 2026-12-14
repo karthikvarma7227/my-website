@@ -47,6 +47,11 @@
       api.edit = (f, fn) => { store[f] = enc(JSON.stringify(fn(api.json(f)), null, 2)); shas[f] = 's' + (++n); };
       api.fetch = async (url, opts = {}) => {
         if (api.offline) throw new TypeError('Failed to fetch');
+        if (url.startsWith('https://geocoding-api.open-meteo.com/')) { // stand-in for the city search
+          api.log.push('CITY ' + url);
+          const q = new URL(url).searchParams.get('name').toLowerCase();
+          return new Response(JSON.stringify(q in CITIES ? { results: CITIES[q] } : {}), { status: 200 });
+        }
         const path = new URL(url).pathname, method = opts.method || 'GET';
         const res = (status, body) => new Response(JSON.stringify(body ?? {}), { status });
         await wait(5);
@@ -95,12 +100,25 @@
       ]
     };
 
+    // Trimmed answers in Open-Meteo's shape, in its order (it puts bigger places first)
+    const city = (name, admin1, country, country_code, latitude, longitude) => ({ name, admin1, country, country_code, latitude, longitude });
+    const CITIES = {
+      hyderabad: [city('Hyderabad', 'Sindh', 'Pakistan', 'PK', 25.39, 68.37), city('Hyderabad', 'Telangana', 'India', 'IN', 17.38448, 78.45636)],
+      austin: [city('Austin', 'Texas', 'United States', 'US', 30.26715, -97.74306), city('Austin', 'Minnesota', 'United States', 'US', 43.66663, -92.97464)],
+      paris: [city('Paris', 'Île-de-France', 'France', 'FR', 48.85341, 2.3488)],
+      broken: [{ name: 'Broken', latitude: 999, longitude: 0 }]
+    };
+    const PLACES0 = [
+      { name: 'Dallas', region: 'Texas', country: 'United States', lat: 32.78, lon: -96.8, note: 'Home today' },
+      { name: 'Phagwara', region: 'Punjab', country: 'India', lat: 31.22, lon: 75.77, note: 'B.Tech' }
+    ];
+
     async function run() {
       // Keep any real session on this origin safe: set it aside and put it back at the end.
       const savedSession = localStorage.getItem('admin_session');
       localStorage.removeItem('admin_session');
       const gh = fakeGitHub({
-        'posts.json': '[]\n', 'nps.json': JSON.stringify(NPS0, null, 2),
+        'posts.json': '[]\n', 'nps.json': JSON.stringify(NPS0, null, 2), 'places.json': JSON.stringify(PLACES0, null, 2),
         'images/parks/yosemite.jpg': 'x', 'images/parks/zion.jpg': 'x', 'images/parks/arches.jpg': 'x', 'images/parks/arches-2.jpg': 'x'
       });
       const frame = document.getElementById('frame');
@@ -345,6 +363,60 @@
         d.querySelector('#post-list button.del').click();
         await until(() => gh.json('posts.json').length === 1 && !(firstImage in gh.store));
         check('delete removes the post and its photo', gh.json('posts.json').length === 1 && !(firstImage in gh.store));
+
+        // ---- places on the About globe ----
+        d.querySelector('#tabs [data-tab="places"]').click();
+        const places = () => gh.json('places.json');
+        const plRows = () => $$('#pl-list li.place .cap').map(x => x.textContent);
+        await until(() => plRows().length === 2);
+        check('places tab lists places.json', plRows().join('|') === 'Dallas, Texas|Phagwara, Punjab', plRows());
+        async function findCity(text, note = '') {
+          $('pl-city').value = text; $('pl-note').value = note;
+          $('pl-status').textContent = '';
+          $('place-form').requestSubmit();
+          await until(() => $('pl-status').textContent && !$('pl-status').textContent.endsWith('…'));
+          return $$('#pl-results button').map(b => b.textContent);
+        }
+        let picks = await findCity('Hyderabad', 'Visited family');
+        check('city search: India and the USA come first', picks[0] === 'HyderabadTelangana, India' && picks[1] === 'HyderabadSindh, Pakistan', picks);
+        check('city search sends one request, with the name safely encoded', gh.log.filter(l => l.startsWith('CITY')).length === 1 && gh.log.at(-1).includes('name=Hyderabad'), gh.log.at(-1));
+        check('nothing saved before picking', places().length === 2);
+        d.querySelector('#pl-results button').click();
+        await until(() => places().length === 3 && /Added/.test($('pl-status').textContent));
+        const added = places()[2];
+        check('picked city is saved with its note', added.name === 'Hyderabad' && added.region === 'Telangana' && added.country === 'India' && added.note === 'Visited family', added);
+        check('coordinates rounded to 2 decimals', added.lat === 17.38 && added.lon === 78.46, [added.lat, added.lon]);
+        check('form clears after adding', $('pl-city').value === '' && !$$('#pl-results button').length);
+        await until(() => plRows().length === 3);
+        check('list shows the new place', plRows()[2] === 'Hyderabad, Telangana', plRows());
+        picks = await findCity('Austin, Minnesota');
+        check('"City, State" puts that state first', picks[0] === 'AustinMinnesota, United States', picks);
+        d.querySelector('#pl-results button').click();
+        await until(() => places().length === 4);
+        check('a place without a note is saved without one', !('note' in places()[3]), places()[3]);
+        await findCity('Hyderabad, India');
+        d.querySelector('#pl-results button').click();
+        await until(() => /already/.test($('pl-status').textContent));
+        check('the same city cannot be added twice', places().length === 4 && /already on your list/.test($('pl-status').textContent), $('pl-status').textContent);
+        picks = await findCity('Paris');
+        check('outside India and the USA, the country is shown', picks[0] === 'ParisÎle-de-France, France', picks);
+        await findCity('Zzyzx');
+        check('unknown city: clear message, nothing to pick', /No city by that name/.test($('pl-status').textContent) && !$$('#pl-results button').length, $('pl-status').textContent);
+        await findCity('Broken');
+        check('results with impossible coordinates are dropped', /No city by that name/.test($('pl-status').textContent));
+        gh.offline = true;
+        await findCity('Austin');
+        gh.offline = false;
+        check('city search offline: clear message', /reach the city search/.test($('pl-status').textContent), $('pl-status').textContent);
+        confirmAnswer = false;
+        $$('#pl-list li.place button')[2].click();
+        await wait(50);
+        check('remove asks first; saying no keeps it', places().length === 4);
+        confirmAnswer = true;
+        $$('#pl-list li.place button')[2].click();
+        await until(() => places().length === 3);
+        check('remove takes it off places.json', !places().some(p => p.name === 'Hyderabad') && places()[0].name === 'Dallas');
+        $('pl-city').value = ''; $('pl-status').textContent = '';
 
         // ---- page photos ----
         d.querySelector('#tabs [data-tab="pages"]').click();
