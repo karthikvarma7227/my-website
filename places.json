@@ -446,5 +446,1132 @@
     "country": "India",
     "lat": 29.39,
     "lon": 76.97
+  },
+  {
+    "name": "San Francisco",
+    "region": "California",
+    "country": "United States",
+    "lat": 37.77,
+    "lon": -122.42
+  },
+  {
+    "name": "South Lake Tahoe",
+    "region": "California",
+    "country": "United States",
+    "lat": 38.93,
+    "lon": -119.98
+  },
+  {
+    "name": "Yosemite National Park",
+    "region": "California",
+    "country": "United States",
+    "lat": 37.75,
+    "lon": -119.59
+  },
+  {
+    "name": "Fresno",
+    "region": "California",
+    "country": "United States",
+    "lat": 36.75,
+    "lon": -119.77
+  },
+  {
+    "name": "Sequoia National Park",
+    "region": "California",
+    "country": "United States",
+    "lat": 36.56,
+    "lon": -118.77
+  },
+  {
+    "name": "Big Sur",
+    "region": "California",
+    "country": "United States",
+    "lat": 36.27,
+    "lon": -121.81
+  },
+  {
+    "name": "Bakersfield",
+    "region": "California",
+    "country": "United States",
+    "lat": 35.37,
+    "lon": -119.02
+  },
+  {
+    "name": "Santa Barbara",
+    "region": "California",
+    "country": "United States",
+    "lat": 34.42,
+    "lon": -119.7
+  },
+  {
+    "name": "Los Angeles",
+    "region": "California",
+    "country": "United States",
+    "lat": 34.05,
+    "lon": -118.24
+  },
+  {
+    "name": "San Bernardino",
+    "region": "California",
+    "country": "United States",
+    "lat": 34.11,
+    "lon": -117.29
+  },
+  {
+    "name": "Santa Cruz",
+    "region": "California",
+    "country": "United States",
+    "lat": 36.97,
+    "lon": -122.03
+  },
+  {
+    "name": "Death Valley National Park",
+    "region": "California",
+    "country": "United States",
+    "lat": 36.46,
+    "lon": -116.87
+  },
+  {
+    "name": "Redwood National Park",
+    "region": "California",
+    "country": "United States",
+    "lat": 41.21,
+    "lon": -124.0
+  },
+  {
+    "name": "Mount Shasta",
+    "region": "California",
+    "country": "United States",
+    "lat": 41.31,
+    "lon": -122.31
+  },
+  {
+    "name": "Lassen Volcanic National Park",
+    "region": "California",
+    "country": "United States",
+    "lat": 40.49,
+    "lon": -121.42
+  },
+  {
+    "name": "Las Vegas",
+    "region": "Nevada",
+    "country": "United States",
+    "lat": 36.17,
+    "lon": -115.14
+  },
+  {
+    "name": "Pahrump",
+    "region": "Nevada",
+    "country": "United States",
+    "lat": 36.21,
+    "lon": -115.98
+  },
+  {
+    "name": "Mesquite",
+    "region": "Nevada",
+    "country": "United States",
+    "lat": 36.81,
+    "lon": -114.07
+  },
+  {
+    "name": "Grand Canyon Village",
+    "region": "Arizona",
+    "country": "United States",
+    "lat": 36.05,
+    "lon": -112.15
+  },
+  {
+    "name": "Page",
+    "region": "Arizona",
+    "country": "United States",
+    "lat": 36.91,
+    "lon": -111.46
+  },
+  {
+    "name": "Monument Valley",
+    "region": "Arizona",
+    "country": "United States",
+    "lat": 36.98,
+    "lon": -110.11
+  },
+  {
+    "name": "Petrified Forest National Park",
+    "region": "Arizona",
+    "country": "United States",
+    "lat": 34.91,
+    "lon": -109.81
+  },
+  {
+    "name": "Phoenix",
+    "region": "Arizona",
+    "country": "United States",
+    "lat": 33.45,
+    "lon": -112.07
+  },
+  {
+    "name": "Mesa",
+    "region": "Arizona",
+    "country": "United States",
+    "lat": 33.42,
+    "lon": -111.82
+  },
+  {
+    "name": "Tucson",
+    "region": "Arizona",
+    "country": "United States",
+    "lat": 32.22,
+    "lon": -110.93
+  },
+  {
+    "name": "Williams",
+    "region": "Arizona",
+    "country": "United States",
+    "lat": 35.25,
+    "lon": -112.19
+  },
+  {
+    "name": "Payson",
+    "region": "Arizona",
+    "country": "United States",
+    "lat": 34.23,
+    "lon": -111.33
+  },
+  {
+    "name": "Zion National Park",
+    "region": "Utah",
+    "country": "United States",
+    "lat": 37.2,
+    "lon": -112.99
+  },
+  {
+    "name": "Bryce Canyon National Park",
+    "region": "Utah",
+    "country": "United States",
+    "lat": 37.59,
+    "lon": -112.19
+  },
+  {
+    "name": "Capitol Reef National Park",
+    "region": "Utah",
+    "country": "United States",
+    "lat": 38.29,
+    "lon": -111.26
+  },
+  {
+    "name": "Arches National Park",
+    "region": "Utah",
+    "country": "United States",
+    "lat": 38.73,
+    "lon": -109.59
+  },
+  {
+    "name": "Moab",
+    "region": "Utah",
+    "country": "United States",
+    "lat": 38.57,
+    "lon": -109.55
+  },
+  {
+    "name": "Salt Lake City",
+    "region": "Utah",
+    "country": "United States",
+    "lat": 40.76,
+    "lon": -111.89
+  },
+  {
+    "name": "Logan",
+    "region": "Utah",
+    "country": "United States",
+    "lat": 41.74,
+    "lon": -111.83
+  },
+  {
+    "name": "Provo",
+    "region": "Utah",
+    "country": "United States",
+    "lat": 40.23,
+    "lon": -111.66
+  },
+  {
+    "name": "Idaho Falls",
+    "region": "Idaho",
+    "country": "United States",
+    "lat": 43.47,
+    "lon": -112.03
+  },
+  {
+    "name": "Pocatello",
+    "region": "Idaho",
+    "country": "United States",
+    "lat": 42.87,
+    "lon": -112.45
+  },
+  {
+    "name": "Yellowstone National Park",
+    "region": "Wyoming",
+    "country": "United States",
+    "lat": 44.46,
+    "lon": -110.83
+  },
+  {
+    "name": "Grand Teton National Park",
+    "region": "Wyoming",
+    "country": "United States",
+    "lat": 43.79,
+    "lon": -110.68
+  },
+  {
+    "name": "Jackson",
+    "region": "Wyoming",
+    "country": "United States",
+    "lat": 43.48,
+    "lon": -110.76
+  },
+  {
+    "name": "Devils Tower",
+    "region": "Wyoming",
+    "country": "United States",
+    "lat": 44.59,
+    "lon": -104.72
+  },
+  {
+    "name": "Lusk",
+    "region": "Wyoming",
+    "country": "United States",
+    "lat": 42.76,
+    "lon": -104.45
+  },
+  {
+    "name": "Denver",
+    "region": "Colorado",
+    "country": "United States",
+    "lat": 39.74,
+    "lon": -104.98
+  },
+  {
+    "name": "Estes Park",
+    "region": "Colorado",
+    "country": "United States",
+    "lat": 40.38,
+    "lon": -105.52
+  },
+  {
+    "name": "Grand Lake",
+    "region": "Colorado",
+    "country": "United States",
+    "lat": 40.25,
+    "lon": -105.82
+  },
+  {
+    "name": "Black Canyon of the Gunnison",
+    "region": "Colorado",
+    "country": "United States",
+    "lat": 38.58,
+    "lon": -107.74
+  },
+  {
+    "name": "Montrose",
+    "region": "Colorado",
+    "country": "United States",
+    "lat": 38.48,
+    "lon": -107.88
+  },
+  {
+    "name": "Great Sand Dunes National Park",
+    "region": "Colorado",
+    "country": "United States",
+    "lat": 37.73,
+    "lon": -105.51
+  },
+  {
+    "name": "Pueblo",
+    "region": "Colorado",
+    "country": "United States",
+    "lat": 38.25,
+    "lon": -104.61
+  },
+  {
+    "name": "Colorado Springs",
+    "region": "Colorado",
+    "country": "United States",
+    "lat": 38.83,
+    "lon": -104.82
+  },
+  {
+    "name": "Albuquerque",
+    "region": "New Mexico",
+    "country": "United States",
+    "lat": 35.08,
+    "lon": -106.65
+  },
+  {
+    "name": "Socorro",
+    "region": "New Mexico",
+    "country": "United States",
+    "lat": 34.06,
+    "lon": -106.89
+  },
+  {
+    "name": "White Sands National Park",
+    "region": "New Mexico",
+    "country": "United States",
+    "lat": 32.78,
+    "lon": -106.17
+  },
+  {
+    "name": "Artesia",
+    "region": "New Mexico",
+    "country": "United States",
+    "lat": 32.84,
+    "lon": -104.4
+  },
+  {
+    "name": "Carlsbad Caverns National Park",
+    "region": "New Mexico",
+    "country": "United States",
+    "lat": 32.18,
+    "lon": -104.44
+  },
+  {
+    "name": "Midland",
+    "region": "Texas",
+    "country": "United States",
+    "lat": 32.0,
+    "lon": -102.08
+  },
+  {
+    "name": "Fort Worth",
+    "region": "Texas",
+    "country": "United States",
+    "lat": 32.73,
+    "lon": -97.32
+  },
+  {
+    "name": "Caddo Lake",
+    "region": "Texas",
+    "country": "United States",
+    "lat": 32.71,
+    "lon": -94.03
+  },
+  {
+    "name": "Texarkana",
+    "region": "Texas",
+    "country": "United States",
+    "lat": 33.43,
+    "lon": -94.05
+  },
+  {
+    "name": "Theodore Roosevelt National Park",
+    "region": "North Dakota",
+    "country": "United States",
+    "lat": 46.91,
+    "lon": -103.52
+  },
+  {
+    "name": "Mount Rushmore",
+    "region": "South Dakota",
+    "country": "United States",
+    "lat": 43.88,
+    "lon": -103.46
+  },
+  {
+    "name": "Badlands National Park",
+    "region": "South Dakota",
+    "country": "United States",
+    "lat": 43.75,
+    "lon": -101.94
+  },
+  {
+    "name": "Spearfish",
+    "region": "South Dakota",
+    "country": "United States",
+    "lat": 44.49,
+    "lon": -103.86
+  },
+  {
+    "name": "Scottsbluff",
+    "region": "Nebraska",
+    "country": "United States",
+    "lat": 41.87,
+    "lon": -103.67
+  },
+  {
+    "name": "Chimney Rock",
+    "region": "Nebraska",
+    "country": "United States",
+    "lat": 41.7,
+    "lon": -103.35
+  },
+  {
+    "name": "Crater Lake National Park",
+    "region": "Oregon",
+    "country": "United States",
+    "lat": 42.94,
+    "lon": -122.1
+  },
+  {
+    "name": "Grants Pass",
+    "region": "Oregon",
+    "country": "United States",
+    "lat": 42.44,
+    "lon": -123.33
+  },
+  {
+    "name": "Hot Springs",
+    "region": "Arkansas",
+    "country": "United States",
+    "lat": 34.5,
+    "lon": -93.06
+  },
+  {
+    "name": "Jacksonville",
+    "region": "Arkansas",
+    "country": "United States",
+    "lat": 34.87,
+    "lon": -92.11
+  },
+  {
+    "name": "Forrest City",
+    "region": "Arkansas",
+    "country": "United States",
+    "lat": 35.01,
+    "lon": -90.79
+  },
+  {
+    "name": "Memphis",
+    "region": "Tennessee",
+    "country": "United States",
+    "lat": 35.15,
+    "lon": -90.05
+  },
+  {
+    "name": "Jackson",
+    "region": "Tennessee",
+    "country": "United States",
+    "lat": 35.61,
+    "lon": -88.81
+  },
+  {
+    "name": "Nashville",
+    "region": "Tennessee",
+    "country": "United States",
+    "lat": 36.17,
+    "lon": -86.78
+  },
+  {
+    "name": "Knoxville",
+    "region": "Tennessee",
+    "country": "United States",
+    "lat": 35.96,
+    "lon": -83.92
+  },
+  {
+    "name": "Gatlinburg",
+    "region": "Tennessee",
+    "country": "United States",
+    "lat": 35.71,
+    "lon": -83.51
+  },
+  {
+    "name": "Chattanooga",
+    "region": "Tennessee",
+    "country": "United States",
+    "lat": 35.05,
+    "lon": -85.31
+  },
+  {
+    "name": "Johnson City",
+    "region": "Tennessee",
+    "country": "United States",
+    "lat": 36.31,
+    "lon": -82.35
+  },
+  {
+    "name": "Dalton",
+    "region": "Georgia",
+    "country": "United States",
+    "lat": 34.77,
+    "lon": -84.97
+  },
+  {
+    "name": "Atlanta",
+    "region": "Georgia",
+    "country": "United States",
+    "lat": 33.75,
+    "lon": -84.39
+  },
+  {
+    "name": "Macon",
+    "region": "Georgia",
+    "country": "United States",
+    "lat": 32.84,
+    "lon": -83.63
+  },
+  {
+    "name": "Savannah",
+    "region": "Georgia",
+    "country": "United States",
+    "lat": 32.08,
+    "lon": -81.1
+  },
+  {
+    "name": "Louisville",
+    "region": "Kentucky",
+    "country": "United States",
+    "lat": 38.25,
+    "lon": -85.76
+  },
+  {
+    "name": "Mammoth Cave National Park",
+    "region": "Kentucky",
+    "country": "United States",
+    "lat": 37.19,
+    "lon": -86.1
+  },
+  {
+    "name": "Middlesboro",
+    "region": "Kentucky",
+    "country": "United States",
+    "lat": 36.61,
+    "lon": -83.72
+  },
+  {
+    "name": "Lexington",
+    "region": "Kentucky",
+    "country": "United States",
+    "lat": 37.99,
+    "lon": -84.48
+  },
+  {
+    "name": "Durham",
+    "region": "North Carolina",
+    "country": "United States",
+    "lat": 35.99,
+    "lon": -78.9
+  },
+  {
+    "name": "Rocky Mount",
+    "region": "North Carolina",
+    "country": "United States",
+    "lat": 35.94,
+    "lon": -77.79
+  },
+  {
+    "name": "Cincinnati",
+    "region": "Ohio",
+    "country": "United States",
+    "lat": 39.13,
+    "lon": -84.51
+  },
+  {
+    "name": "Toledo",
+    "region": "Ohio",
+    "country": "United States",
+    "lat": 41.66,
+    "lon": -83.56
+  },
+  {
+    "name": "Portsmouth",
+    "region": "Ohio",
+    "country": "United States",
+    "lat": 38.73,
+    "lon": -83.0
+  },
+  {
+    "name": "Detroit",
+    "region": "Michigan",
+    "country": "United States",
+    "lat": 42.33,
+    "lon": -83.05
+  },
+  {
+    "name": "Huntington",
+    "region": "West Virginia",
+    "country": "United States",
+    "lat": 38.42,
+    "lon": -82.45
+  },
+  {
+    "name": "Charleston",
+    "region": "West Virginia",
+    "country": "United States",
+    "lat": 38.35,
+    "lon": -81.63
+  },
+  {
+    "name": "New River Gorge National Park",
+    "region": "West Virginia",
+    "country": "United States",
+    "lat": 38.07,
+    "lon": -81.08
+  },
+  {
+    "name": "Shenandoah National Park",
+    "region": "Virginia",
+    "country": "United States",
+    "lat": 38.53,
+    "lon": -78.35
+  },
+  {
+    "name": "Front Royal",
+    "region": "Virginia",
+    "country": "United States",
+    "lat": 38.92,
+    "lon": -78.19
+  },
+  {
+    "name": "Great Falls",
+    "region": "Virginia",
+    "country": "United States",
+    "lat": 39.0,
+    "lon": -77.29
+  },
+  {
+    "name": "Richmond",
+    "region": "Virginia",
+    "country": "United States",
+    "lat": 37.55,
+    "lon": -77.46
+  },
+  {
+    "name": "Charlottesville",
+    "region": "Virginia",
+    "country": "United States",
+    "lat": 38.03,
+    "lon": -78.48
+  },
+  {
+    "name": "Staunton",
+    "region": "Virginia",
+    "country": "United States",
+    "lat": 38.15,
+    "lon": -79.07
+  },
+  {
+    "name": "Washington",
+    "region": "District of Columbia",
+    "country": "United States",
+    "lat": 38.9,
+    "lon": -77.04
+  },
+  {
+    "name": "Baltimore",
+    "region": "Maryland",
+    "country": "United States",
+    "lat": 39.29,
+    "lon": -76.61
+  },
+  {
+    "name": "Annapolis",
+    "region": "Maryland",
+    "country": "United States",
+    "lat": 38.98,
+    "lon": -76.49
+  },
+  {
+    "name": "Cumberland",
+    "region": "Maryland",
+    "country": "United States",
+    "lat": 39.65,
+    "lon": -78.76
+  },
+  {
+    "name": "Aberdeen",
+    "region": "Maryland",
+    "country": "United States",
+    "lat": 39.51,
+    "lon": -76.16
+  },
+  {
+    "name": "Hancock",
+    "region": "Maryland",
+    "country": "United States",
+    "lat": 39.7,
+    "lon": -78.18
+  },
+  {
+    "name": "Middletown",
+    "region": "Delaware",
+    "country": "United States",
+    "lat": 39.45,
+    "lon": -75.72
+  },
+  {
+    "name": "Milton",
+    "region": "Delaware",
+    "country": "United States",
+    "lat": 38.78,
+    "lon": -75.31
+  },
+  {
+    "name": "Milford",
+    "region": "Delaware",
+    "country": "United States",
+    "lat": 38.91,
+    "lon": -75.43
+  },
+  {
+    "name": "Rehoboth Beach",
+    "region": "Delaware",
+    "country": "United States",
+    "lat": 38.72,
+    "lon": -75.08
+  },
+  {
+    "name": "Pittsburgh",
+    "region": "Pennsylvania",
+    "country": "United States",
+    "lat": 40.44,
+    "lon": -80.0
+  },
+  {
+    "name": "Somerset",
+    "region": "Pennsylvania",
+    "country": "United States",
+    "lat": 40.01,
+    "lon": -79.08
+  },
+  {
+    "name": "Uniontown",
+    "region": "Pennsylvania",
+    "country": "United States",
+    "lat": 39.9,
+    "lon": -79.72
+  },
+  {
+    "name": "Harrisburg",
+    "region": "Pennsylvania",
+    "country": "United States",
+    "lat": 40.27,
+    "lon": -76.88
+  },
+  {
+    "name": "Lancaster",
+    "region": "Pennsylvania",
+    "country": "United States",
+    "lat": 40.04,
+    "lon": -76.31
+  },
+  {
+    "name": "Pottstown",
+    "region": "Pennsylvania",
+    "country": "United States",
+    "lat": 40.25,
+    "lon": -75.65
+  },
+  {
+    "name": "Lansdale",
+    "region": "Pennsylvania",
+    "country": "United States",
+    "lat": 40.24,
+    "lon": -75.28
+  },
+  {
+    "name": "Lebanon",
+    "region": "Pennsylvania",
+    "country": "United States",
+    "lat": 40.34,
+    "lon": -76.41
+  },
+  {
+    "name": "Philadelphia",
+    "region": "Pennsylvania",
+    "country": "United States",
+    "lat": 39.95,
+    "lon": -75.16
+  },
+  {
+    "name": "Scranton",
+    "region": "Pennsylvania",
+    "country": "United States",
+    "lat": 41.41,
+    "lon": -75.66
+  },
+  {
+    "name": "Williamsport",
+    "region": "Pennsylvania",
+    "country": "United States",
+    "lat": 41.24,
+    "lon": -77.0
+  },
+  {
+    "name": "Hazleton",
+    "region": "Pennsylvania",
+    "country": "United States",
+    "lat": 40.96,
+    "lon": -75.97
+  },
+  {
+    "name": "Atlantic City",
+    "region": "New Jersey",
+    "country": "United States",
+    "lat": 39.36,
+    "lon": -74.42
+  },
+  {
+    "name": "Princeton",
+    "region": "New Jersey",
+    "country": "United States",
+    "lat": 40.35,
+    "lon": -74.66
+  },
+  {
+    "name": "Woodstown",
+    "region": "New Jersey",
+    "country": "United States",
+    "lat": 39.65,
+    "lon": -75.33
+  },
+  {
+    "name": "Williamstown",
+    "region": "New Jersey",
+    "country": "United States",
+    "lat": 39.69,
+    "lon": -75.0
+  },
+  {
+    "name": "New York City",
+    "region": "New York",
+    "country": "United States",
+    "lat": 40.71,
+    "lon": -74.01
+  },
+  {
+    "name": "Niagara Falls",
+    "region": "New York",
+    "country": "United States",
+    "lat": 43.09,
+    "lon": -79.06
+  },
+  {
+    "name": "Watkins Glen",
+    "region": "New York",
+    "country": "United States",
+    "lat": 42.38,
+    "lon": -76.87
+  },
+  {
+    "name": "Elmira",
+    "region": "New York",
+    "country": "United States",
+    "lat": 42.09,
+    "lon": -76.81
+  },
+  {
+    "name": "Binghamton",
+    "region": "New York",
+    "country": "United States",
+    "lat": 42.1,
+    "lon": -75.92
+  },
+  {
+    "name": "Poughkeepsie",
+    "region": "New York",
+    "country": "United States",
+    "lat": 41.7,
+    "lon": -73.92
+  },
+  {
+    "name": "Saratoga Springs",
+    "region": "New York",
+    "country": "United States",
+    "lat": 43.08,
+    "lon": -73.78
+  },
+  {
+    "name": "Schenectady",
+    "region": "New York",
+    "country": "United States",
+    "lat": 42.81,
+    "lon": -73.94
+  },
+  {
+    "name": "Lake George",
+    "region": "New York",
+    "country": "United States",
+    "lat": 43.43,
+    "lon": -73.71
+  },
+  {
+    "name": "Danbury",
+    "region": "Connecticut",
+    "country": "United States",
+    "lat": 41.39,
+    "lon": -73.45
+  },
+  {
+    "name": "Hartford",
+    "region": "Connecticut",
+    "country": "United States",
+    "lat": 41.76,
+    "lon": -72.69
+  },
+  {
+    "name": "Bennington",
+    "region": "Vermont",
+    "country": "United States",
+    "lat": 42.88,
+    "lon": -73.2
+  },
+  {
+    "name": "Woodstock",
+    "region": "Vermont",
+    "country": "United States",
+    "lat": 43.62,
+    "lon": -72.52
+  },
+  {
+    "name": "Montpelier",
+    "region": "Vermont",
+    "country": "United States",
+    "lat": 44.26,
+    "lon": -72.58
+  },
+  {
+    "name": "St. Johnsbury",
+    "region": "Vermont",
+    "country": "United States",
+    "lat": 44.42,
+    "lon": -72.02
+  },
+  {
+    "name": "Mount Washington",
+    "region": "New Hampshire",
+    "country": "United States",
+    "lat": 44.27,
+    "lon": -71.3
+  },
+  {
+    "name": "Conway",
+    "region": "New Hampshire",
+    "country": "United States",
+    "lat": 43.98,
+    "lon": -71.12
+  },
+  {
+    "name": "Lincoln",
+    "region": "New Hampshire",
+    "country": "United States",
+    "lat": 44.05,
+    "lon": -71.67
+  },
+  {
+    "name": "Laconia",
+    "region": "New Hampshire",
+    "country": "United States",
+    "lat": 43.53,
+    "lon": -71.47
+  },
+  {
+    "name": "Concord",
+    "region": "New Hampshire",
+    "country": "United States",
+    "lat": 43.21,
+    "lon": -71.54
+  },
+  {
+    "name": "Portsmouth",
+    "region": "New Hampshire",
+    "country": "United States",
+    "lat": 43.08,
+    "lon": -70.76
+  },
+  {
+    "name": "Bangor",
+    "region": "Maine",
+    "country": "United States",
+    "lat": 44.8,
+    "lon": -68.77
+  },
+  {
+    "name": "Camden",
+    "region": "Maine",
+    "country": "United States",
+    "lat": 44.21,
+    "lon": -69.06
+  },
+  {
+    "name": "Bar Harbor",
+    "region": "Maine",
+    "country": "United States",
+    "lat": 44.39,
+    "lon": -68.2
+  },
+  {
+    "name": "Brunswick",
+    "region": "Maine",
+    "country": "United States",
+    "lat": 43.91,
+    "lon": -69.97
+  },
+  {
+    "name": "Boston",
+    "region": "Massachusetts",
+    "country": "United States",
+    "lat": 42.36,
+    "lon": -71.06
+  },
+  {
+    "name": "Jacksonville",
+    "region": "Florida",
+    "country": "United States",
+    "lat": 30.33,
+    "lon": -81.66
+  },
+  {
+    "name": "Ocala",
+    "region": "Florida",
+    "country": "United States",
+    "lat": 29.19,
+    "lon": -82.14
+  },
+  {
+    "name": "Daytona Beach",
+    "region": "Florida",
+    "country": "United States",
+    "lat": 29.21,
+    "lon": -81.02
+  },
+  {
+    "name": "Orlando",
+    "region": "Florida",
+    "country": "United States",
+    "lat": 28.54,
+    "lon": -81.38
+  },
+  {
+    "name": "Cape Canaveral",
+    "region": "Florida",
+    "country": "United States",
+    "lat": 28.41,
+    "lon": -80.6
+  },
+  {
+    "name": "Tampa",
+    "region": "Florida",
+    "country": "United States",
+    "lat": 27.95,
+    "lon": -82.46
+  },
+  {
+    "name": "Miami",
+    "region": "Florida",
+    "country": "United States",
+    "lat": 25.77,
+    "lon": -80.19
+  },
+  {
+    "name": "San Juan",
+    "region": "Puerto Rico",
+    "country": "United States",
+    "lat": 18.47,
+    "lon": -66.11
+  },
+  {
+    "name": "Luquillo",
+    "region": "Puerto Rico",
+    "country": "United States",
+    "lat": 18.37,
+    "lon": -65.72
   }
 ]
