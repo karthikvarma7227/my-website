@@ -96,6 +96,10 @@
         // ---- About: a photographic globe you can spin and zoom; a dot per place, visited states highlighted ----
         [w, d] = await load('../about.html');
         const globe = d.getElementById('globe');
+        d.querySelector('.statement')?.scrollIntoView({ block: 'center' }); w.dispatchEvent(new w.Event('scroll'));
+        await until(() => d.querySelector('.statement .w.lit'), 2000); await wait(700); // words fade over .5s
+        const litWord = d.querySelector('.statement .w.lit');
+        check('about: dark page, statement words fill in white as you scroll', d.documentElement.classList.contains('dark') && litWord && w.getComputedStyle(litWord).color === 'rgb(245, 245, 247)', litWord && w.getComputedStyle(litWord).color);
         check('about: globe hidden from screen readers', globe?.getAttribute('aria-hidden') === 'true');
         globe?.scrollIntoView();
         await until(() => globe?.dataset.ready === '1', 8000);

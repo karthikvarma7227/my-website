@@ -270,7 +270,7 @@ dialog.lightbox p:empty { display: none; }
 /* About is a dark page end to end, so the Earth floats in black space with no band edges */
 html.dark { --ink: #f5f5f7; --soft: #86868b; --line: #2c2c2e; --paper: #000; --card: #1c1c1e; --accent: #2997ff; background: #000; color-scheme: dark; }
 html.dark .hero { background: #000; }
-html.dark .statement .w { color: #3a3a3c; }
+html.dark .statement .w:not(.lit) { color: #3a3a3c; } /* :not(.lit), or this rule outranks .w.lit and the words never turn white */
 html.dark .cta { background: #1c1c1e; }
 html.dark .pill.solid, html.dark .view-tag { color: #000; }
 .globe-sec { text-align: center; }
