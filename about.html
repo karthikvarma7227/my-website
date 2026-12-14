@@ -70,7 +70,7 @@
   <script src="js/site.js?v=20"></script>
   <script type="module">
     // The globe (about 1 MB with its photos) loads only when it is close to scrolling into view.
-    // A red dot for each place in places.json (added in the admin's Places tab).
+    // A white dot for each place in places.json (added in the admin's Places tab).
     const el = document.getElementById('globe');
     if (matchMedia('(pointer: coarse)').matches) document.getElementById('globe-hint').textContent = 'Swipe sideways to spin. Tap a dot to fly in.';
     new IntersectionObserver(([e], io) => {
