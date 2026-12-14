@@ -24,6 +24,7 @@ function photoCard(post, onOpen) {
   img.alt = post.caption || 'Photo';
   img.loading = 'lazy';
   img.decoding = 'async';
+  img.fetchPriority = 'low';
   btn.append(img);
   btn.addEventListener('click', () => onOpen(post));
   const cap = document.createElement('figcaption');

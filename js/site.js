@@ -11,6 +11,7 @@ if (!calm) document.querySelectorAll('.hero h1, .page-hero h1').forEach(h1 => {
   const lines = h1.children.length ? [...h1.children] : [h1];
   h1.setAttribute('aria-label', lines.map(l => l.textContent.trim()).join(' '));
   let n = 0;
+  const step = Math.min(.035, .5 / Math.max(1, h1.textContent.replace(/\s/g, '').length)); // every letter starts within half a second
   lines.forEach(line => {
     line.classList.remove('rise', 'd1', 'd2');
     const words = line.textContent.trim().split(/\s+/).map(w => {
@@ -18,7 +19,7 @@ if (!calm) document.querySelectorAll('.hero h1, .page-hero h1').forEach(h1 => {
       word.setAttribute('aria-hidden', 'true');
       word.append(...[...w].map(ch => {
         const c = Object.assign(document.createElement('span'), { className: 'c', textContent: ch });
-        c.style.setProperty('--d', (0.1 + n++ * 0.04) + 's');
+        c.style.setProperty('--d', (.05 + n++ * step).toFixed(3) + 's');
         return c;
       }));
       return word;
@@ -67,6 +68,7 @@ function enter(scope) {
 window.siteEnter = el => { el.removeAttribute('data-wait'); enter(el); };
 enter(document);
 
+const lights = []; // run once per frame by the scroll handler below
 document.querySelectorAll('.statement').forEach(st => {
   const text = st.textContent.trim().split(/\s+/);
   st.replaceChildren(...text.flatMap((w, i) => {
@@ -79,7 +81,7 @@ document.querySelectorAll('.statement').forEach(st => {
     const p = Math.min(1, Math.max(0, (vh * .85 - r.top) / (r.height + vh * .35)));
     words.forEach((w, i) => w.classList.toggle('lit', i < p * words.length));
   };
-  addEventListener('scroll', light, { passive: true });
+  lights.push(light);
   light();
 });
 
@@ -124,6 +126,8 @@ if (dustTitle && dustTitle.querySelector('.c')) {
     y0 = y;
   };
   addEventListener('resize', () => { parts = null; });
+  // Measure the letters ahead of time, once they've landed, so the first scroll doesn't stutter on phones
+  setTimeout(() => (window.requestIdleCallback || setTimeout)(() => { if (!parts && scrollY < 1) sample(0); }), 1500);
   dust = (y, vh) => {
     const p = Math.min(1, Math.max(0, y / (vh * .8)));
     if (!p || p === 1) { // fully there, or fully blown away
@@ -193,6 +197,7 @@ const onScroll = () => {
     const r = f.getBoundingClientRect();
     f.style.setProperty('--s', Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - vh))).toFixed(3));
   });
+  lights.forEach(f => f());
   if (dust && y < vh * 1.6) dust(y, vh);
   if (calm || y > vh * 1.2) return;
   if (heroImg) heroImg.style.translate = `0 ${y * .35}px`;

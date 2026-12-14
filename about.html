@@ -7,8 +7,10 @@
   <meta name="description" content="A little about Karthik Varma Pusapati.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=14">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><!-- loads without holding up the page -->
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
+  <link rel="stylesheet" href="css/style.css?v=15">
+  <script type="speculationrules">{"prerender": [{"where": {"and": [{"href_matches": "/*"}, {"not": {"href_matches": "/admin*"}}, {"not": {"href_matches": "/*.pdf"}}]}, "eagerness": "moderate"}]}</script>
 </head>
 <body>
   <header class="hero page">
@@ -64,9 +66,9 @@
 
     <footer><span>© <span id="year"></span> Karthik Varma Pusapati</span><span>Dallas, TX</span></footer>
   </main>
-  <script src="js/site.js?v=14"></script>
-  <script src="js/globe-data.js?v=14"></script>
-  <script src="js/globe.js?v=14"></script>
+  <script src="js/site.js?v=15"></script>
+  <script src="js/globe-data.js?v=15"></script>
+  <script src="js/globe.js?v=15"></script>
   <script>
     // A red dot for each place in places.json (added in the admin's Places tab)
     fetch('places.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : []).catch(() => []).then(places =>
