@@ -230,6 +230,9 @@
         check('uploads are JPEG', big?.startsWith('/9j/') && tall?.startsWith('/9j/'));
         check('large photo resized to 2000px', await dims(big) === '2000x1333', await dims(big));
         check('tall photo resized to 2000px high', await dims(tall) === '750x2000', await dims(tall));
+        const sm = f => gh.store[f.replace(/^images\//, 'images/sm/')];
+        check('a display copy is saved for the grids and carousel', await dims(sm(yos.photos[1].image)) === '1601x1067', await dims(sm(yos.photos[1].image)));
+        check('a photo already small enough is its own display copy', sm(yos.photos[2].image) === tall);
         check('success message', /Saved/.test(toast()), toast());
         check('list count updates', /3 photos/.test(row('yosemite').textContent), row('yosemite').textContent);
 
@@ -255,6 +258,8 @@
         check('deleted photo leaves the album', nps().albums.find(a => a.park === 'yosemite').photos.length === 2);
         await until(() => !(gone in gh.store));
         check('deleted photo file is removed', !(gone in gh.store));
+        await until(() => !(gone.replace(/^images\//, 'images/sm/') in gh.store));
+        check('its display copy is removed too', !(gone.replace(/^images\//, 'images/sm/') in gh.store));
 
         // unsaved changes guard
         await openPark('arches');
@@ -360,9 +365,12 @@
         check("GitHub key that can't write gets a clear message", status().includes('Read and write') && $('status').classList.contains('error'), status());
         check('failed post is not published', gh.json('posts.json').length === 2);
         const firstImage = gh.json('posts.json')[0].image;
+        check('a post gets a display copy too', !!gh.store[firstImage.replace(/^images\//, 'images/sm/')]);
         d.querySelector('#post-list button.del').click();
         await until(() => gh.json('posts.json').length === 1 && !(firstImage in gh.store));
         check('delete removes the post and its photo', gh.json('posts.json').length === 1 && !(firstImage in gh.store));
+        await until(() => !(firstImage.replace(/^images\//, 'images/sm/') in gh.store));
+        check('and the photo\'s display copy', !(firstImage.replace(/^images\//, 'images/sm/') in gh.store));
 
         // ---- places on the About globe ----
         d.querySelector('#tabs [data-tab="places"]').click();
@@ -438,6 +446,7 @@
         check('home photo can be replaced', /updated/i.test(msg) && gh.store['images/home.jpg'] !== home, msg);
         await pagePhoto('about', 800, 1000);
         check('about photo goes to its own file', !!gh.store['images/about.jpg'] && !gh.store['images/work.jpg']);
+        check('about photo also updates its Home carousel copy', gh.store['images/sm/about.jpg']?.startsWith('/9j/'));
 
         // ---- phones: nothing wider than the screen ----
         frame.style.width = '320px';

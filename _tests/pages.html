@@ -62,6 +62,8 @@
         const dlg = d.getElementById('lightbox');
         const cap = () => dlg.querySelector('.cap').textContent, count = () => dlg.querySelector('.count').textContent;
         card.querySelector('button').click();
+        check('gallery loads the smaller display copies', $$('#gallery img').every(i => /^images\/sm\//.test(i.getAttribute('src'))), $$('#gallery img').map(i => i.getAttribute('src')).filter(u => !/^images\/sm\//.test(u)));
+        check('the viewer shows the full-size original', !/\/sm\//.test(dlg.querySelector('img').getAttribute('src') || 'x') && dlg.querySelector('img').getAttribute('src') === multi.photos[0].image, dlg.querySelector('img').getAttribute('src'));
         check('album opens on its main photo', dlg.open && cap() === multi.photos[0].caption && count() === `1 / ${multi.photos.length}`, [cap(), count()]);
         check('story is shown', dlg.querySelector('.story').textContent === multi.photos[0].story);
         dlg.querySelector('.next').click();
@@ -109,7 +111,11 @@
         await until(() => d.querySelectorAll('#strip figure').length === 6);
         check('home strip shows 6 parks', d.querySelectorAll('#strip figure').length === 6);
         check('home count', d.getElementById('np-count').textContent === `${nps.visited.length} of 64 parks →`, d.getElementById('np-count').textContent);
-        check('home strip uses main photos', d.querySelector('#strip img').getAttribute('src') === nps.albums[0].photos[0].image);
+        check('home strip uses main photos, as display copies', d.querySelector('#strip img').getAttribute('src') === nps.albums[0].photos[0].image.replace(/^images\//, 'images/sm/'), d.querySelector('#strip img').getAttribute('src'));
+        const fb = Object.assign(d.createElement('img'), {}); w.NPSModel.useSmall(fb, 'images/parks/zion.jpg?missing-copy');
+        fb.src = 'images/sm/does-not-exist.jpg';
+        await until(() => fb.getAttribute('src') === 'images/parks/zion.jpg?missing-copy', 3000);
+        check('a missing display copy falls back to the original', fb.getAttribute('src') === 'images/parks/zion.jpg?missing-copy' && await until(() => fb.naturalWidth > 0, 3000), fb.getAttribute('src'));
         for (const width of [320, 375]) {
           [w, d] = await load('../index.html', width);
           check(`Home fits ${width}px`, d.documentElement.scrollWidth <= width, d.documentElement.scrollWidth);

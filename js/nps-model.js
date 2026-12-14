@@ -1,5 +1,5 @@
 // The rules for nps.json: which parks are visited, and each park's photo album (the first photo is the main one).
-// Shared by the NPS page, Home and the admin; loads as window.NPSModel in a browser and with require() in tests.
+// Shared by the NPS page, Home, Photography and the admin; loads as window.NPSModel in a browser and with require() in tests.
 (function (root, make) {
   if (typeof module === 'object' && module.exports) module.exports = make();
   else root.NPSModel = make();
@@ -84,6 +84,16 @@
     }
   }
 
+  // Display copies for the photo grids and the Home carousel: images/x.jpg -> images/sm/x.jpg (the viewer shows the original).
+  // A copy fills a 400px-wide 3:4 card on a 2x screen, so it looks the same there at about half the download.
+  const small = path => path.replace(/^images\//, 'images/sm/');
+  const smallScale = (w, h) => Math.min(1, Math.max(800 / w, 1067 / h)); // never enlarges
+  // Show the copy, or the original if the copy is missing
+  function useSmall(img, path) {
+    img.onerror = () => { img.onerror = null; img.src = path; };
+    img.src = small(path);
+  }
+
   // What the public pages show: only known parks, only albums that still have a usable photo
   function view(data, parks) {
     const byId = new Map(parks.map(p => [p.id, p]));
@@ -103,5 +113,5 @@
     };
   }
 
-  return { MAX, IMAGE, fullName, cleanPhoto, validate, setVisited, saveAlbum, droppedImages, newImagePath, view };
+  return { MAX, IMAGE, fullName, cleanPhoto, validate, setVisited, saveAlbum, droppedImages, newImagePath, small, smallScale, useSmall, view };
 });

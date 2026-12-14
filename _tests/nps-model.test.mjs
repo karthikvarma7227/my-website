@@ -137,3 +137,21 @@ test('fuzz: random edits never produce data that fails validation', () => {
   assert.ok(d.albums.length > 10 && d.visited.length > 20, `albums ${d.albums.length}, visited ${d.visited.length}`);
   assert.ok(d.albums.some(a => a.photos.length > 3));
 });
+
+test('small: display copies sit under images/sm, never enlarge, and fall back to the original', () => {
+  assert.equal(M.small('images/parks/zion.jpg'), 'images/sm/parks/zion.jpg');
+  assert.equal(M.small('images/about.jpg'), 'images/sm/about.jpg');
+  assert.equal(M.smallScale(1125, 2000), 800 / 1125); // portrait: 800 wide
+  assert.equal(M.smallScale(2000, 1125), 1067 / 1125); // landscape: tall enough for a 3:4 card
+  assert.equal(M.smallScale(666, 1182), 1);
+  for (let i = 0; i < 200; i++) {
+    const w = 100 + Math.random() * 3000, h = 100 + Math.random() * 3000, k = M.smallScale(w, h);
+    assert.ok(k <= 1 && (k === 1 || (w * k >= 799.99 && h * k >= 1066.99)), [w, h, k]);
+  }
+  const el = {};
+  M.useSmall(el, 'images/parks/zion.jpg');
+  assert.equal(el.src, 'images/sm/parks/zion.jpg');
+  el.onerror();
+  assert.equal(el.src, 'images/parks/zion.jpg');
+  assert.equal(el.onerror, null, 'falls back once, no loop');
+});

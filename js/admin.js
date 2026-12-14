@@ -100,14 +100,22 @@ async function toJpeg(file, max = 2000) {
   try { bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); }
   catch { throw new Error(`Couldn't read ${file.name || 'this file'}. Try a JPEG or PNG (iPhone HEIC photos work in Safari).`); }
   const scale = Math.min(1, max / Math.max(bmp.width, bmp.height));
-  const c = document.createElement('canvas');
-  c.width = Math.round(bmp.width * scale);
-  c.height = Math.round(bmp.height * scale);
-  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  // Display P3 keeps iPhone colors; browsers without it fall back to sRGB
+  const canvas = (w, h) => Object.assign(document.createElement('canvas'), { width: Math.round(w), height: Math.round(h) });
+  const draw = (c, src) => { const g = c.getContext('2d', { colorSpace: 'display-p3' }); g.imageSmoothingQuality = 'high'; g.drawImage(src, 0, 0, c.width, c.height); };
+  const c = canvas(bmp.width * scale, bmp.height * scale);
+  draw(c, bmp);
   bmp.close?.();
-  const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .85));
+  const jpeg = (cv, q) => new Promise(r => cv.toBlob(r, 'image/jpeg', q));
+  const blob = await jpeg(c, .85);
   if (!blob) throw new Error(`Couldn't process ${file.name || 'this photo'}. Try a smaller photo.`);
-  return { b64: bytesToB64(new Uint8Array(await blob.arrayBuffer())), url: URL.createObjectURL(blob) };
+  // The display copy for grids and the Home carousel (NPSModel.small); the original itself when that is already small
+  const k = NPSModel.smallScale(c.width, c.height);
+  let smBlob = blob;
+  if (k < 1) { const s = canvas(c.width * k, c.height * k); draw(s, c); smBlob = (await jpeg(s, .82)) || blob; }
+  const b64 = bytesToB64(new Uint8Array(await blob.arrayBuffer()));
+  const sm = smBlob === blob ? b64 : bytesToB64(new Uint8Array(await smBlob.arrayBuffer()));
+  return { b64, sm, url: URL.createObjectURL(blob) };
 }
 
 // ---- small page helpers ----
@@ -252,9 +260,9 @@ async function addFiles(files) {
   try {
     for (const file of list) {
       setStatus(`Preparing ${list.length > 1 ? `photo ${added + 1} of ${list.length}` : 'photo'}…`, false, $('ed-status'));
-      const { b64, url } = await toJpeg(file);
+      const { b64, sm, url } = await toJpeg(file);
       if (!ed.park) { URL.revokeObjectURL(url); return; } // editor closed meanwhile
-      ed.items.push({ key: 'new-' + Math.random().toString(36).slice(2), b64, url, caption: '', story: '', credit: '' });
+      ed.items.push({ key: 'new-' + Math.random().toString(36).slice(2), b64, sm, url, caption: '', story: '', credit: '' });
       added++;
       renderEditor();
     }
@@ -298,6 +306,7 @@ async function saveEditor() {
       const path = NPSModel.newImagePath(park.id, taken, stamp);
       taken.add(path);
       await serial(() => putFile(path, it.b64, `Add photo for ${fullName(park)}`));
+      await serial(() => putFile(NPSModel.small(path), it.sm, `Add display copy for ${fullName(park)}`)).catch(() => {}); // without it the pages show the original
       it.uploaded = path; // a retry after a later failure won't upload it again
     }
     progress.firstElementChild.style.width = '100%';
@@ -307,7 +316,8 @@ async function saveEditor() {
     ed.saving = false;
     closeEditor(true);
     toast(`Saved ${fullName(park)}. The site updates in about a minute.`);
-    for (const img of NPSModel.droppedImages(before, after)) await serial(() => deleteFile(img)).catch(() => {}); // a leftover file is harmless
+    for (const img of NPSModel.droppedImages(before, after)) // a leftover file is harmless
+      for (const f of [img, NPSModel.small(img)]) await serial(() => deleteFile(f)).catch(() => {});
   } catch (e) {
     if (ed.park) setStatus(e.message, true, $('ed-status'));
   } finally {
@@ -330,7 +340,7 @@ async function renderPosts() {
       busy(true);
       try {
         await commitJson('posts.json', list => list.filter(x => x.id !== p.id), `Remove post ${p.id}`);
-        await serial(() => deleteFile(p.image)).catch(() => {});
+        for (const f of [p.image, NPSModel.small(p.image)]) await serial(() => deleteFile(f)).catch(() => {});
         toast('Deleted. The site updates in about a minute.');
         await renderPosts();
       } catch (e) { toast(e.message, true); del.disabled = false; }
@@ -346,10 +356,11 @@ async function addPost({ file, caption, location, date }) {
   const id = Date.now().toString(36);
   const image = `images/photos/${date || 'photo'}-${id}.jpg`;
   setStatus('Resizing photo…');
-  const { b64, url } = await toJpeg(file);
+  const { b64, sm, url } = await toJpeg(file);
   URL.revokeObjectURL(url);
   setStatus('Uploading photo…');
   await serial(() => putFile(image, b64, `Add photo ${image}`));
+  await serial(() => putFile(NPSModel.small(image), sm, `Add display copy ${image}`)).catch(() => {}); // without it the pages show the original
   setStatus('Publishing post…');
   await commitJson('posts.json', posts => [{ id, image, caption, location, date }, ...posts], `Post photo: ${caption.slice(0, 60)}`);
 }
@@ -380,9 +391,11 @@ function renderPages() {
       busy(true);
       try {
         setStatus('Uploading…', false, st);
-        const { b64, url } = await toJpeg(input.files[0]); // full size (2000px): Home shows it full screen
-        const existing = await gh(`/contents/${path}?ref=${BRANCH}`).catch(() => null); // none yet on first upload
-        await serial(() => putFile(path, b64, `Update ${page} page photo`, existing?.sha));
+        const { b64, sm, url } = await toJpeg(input.files[0]); // full size (2000px): Home shows it full screen
+        for (const [file, data] of [[path, b64], [NPSModel.small(path), sm]]) { // the copy: About's photo is also in the Home carousel
+          const existing = await gh(`/contents/${file}?ref=${BRANCH}`).catch(() => null); // none yet on first upload
+          await serial(() => putFile(file, data, `Update ${page} page photo`, existing?.sha));
+        }
         reset();
         img.src = url; // the new photo, until the site catches up
         setStatus('Photo updated. The site shows it within about 10 minutes.', false, st);

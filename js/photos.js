@@ -1,4 +1,4 @@
-// Shared by the home and photography pages: loads posts.json and renders photo cards and the lightbox.
+// Shared by the NPS and photography pages (after js/nps-model.js): loads posts.json and renders photo cards and the lightbox.
 async function loadPosts() {
   const res = await fetch('posts.json', { cache: 'no-cache' });
   if (!res.ok) throw new Error('posts.json: ' + res.status);
@@ -20,11 +20,11 @@ function photoCard(post, onOpen) {
   btn.type = 'button';
   btn.setAttribute('aria-label', 'Open photo: ' + (post.caption || 'untitled'));
   const img = document.createElement('img');
-  img.src = post.image;
   img.alt = post.caption || 'Photo';
   img.loading = 'lazy';
   img.decoding = 'async';
   img.fetchPriority = 'low';
+  NPSModel.useSmall(img, post.image); // the grid gets the display copy; the viewer opens the original
   btn.append(img);
   btn.addEventListener('click', () => onOpen(post));
   const cap = document.createElement('figcaption');

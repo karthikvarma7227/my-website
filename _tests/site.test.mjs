@@ -69,6 +69,29 @@ test('posts.json: valid posts with clean images', () => {
   for (const img of ['images/home.jpg', 'images/work.jpg', 'images/about.jpg', 'images/nps-me.jpg']) assert.equal(cleanJpeg(read(img)), '', img);
 });
 
+// Width and height from a JPEG's frame header
+function jpegSize(buf) {
+  for (let i = 2; i < buf.length;) {
+    const m = buf[i + 1];
+    if (m >= 0xc0 && m <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(m)) return [buf.readUInt16BE(i + 7), buf.readUInt16BE(i + 5)];
+    i += 2 + buf.readUInt16BE(i + 2);
+  }
+}
+
+test('display copies: every grid and carousel photo has one, no bigger than needed, clean', () => {
+  const shown = [...nps.albums.flatMap(a => a.photos.map(p => p.image)), ...posts.map(p => p.image), 'images/about.jpg', 'images/parks/rocky-mountain.jpg', 'images/parks/arches.jpg'];
+  for (const img of new Set(shown)) {
+    const sm = M.small(img);
+    assert.ok(existsSync(ROOT + sm), `missing display copy ${sm}`);
+    const a = read(img), b = read(sm);
+    assert.equal(cleanJpeg(b), '', sm);
+    assert.ok(b.length <= a.length, `${sm} is bigger than the original`);
+    const [w, h] = jpegSize(a), [sw, sh] = jpegSize(b), k = M.smallScale(w, h);
+    assert.ok(Math.abs(sw - w * k) <= 1 && Math.abs(sh - h * k) <= 1 || (sw === w && sh === h), `${sm}: ${sw}x${sh} from ${w}x${h}`);
+  }
+  for (const dir of ['parks', 'photos']) for (const f of readdirSync(ROOT + 'images/sm/' + dir)) assert.ok(existsSync(ROOT + `images/${dir}/${f}`), `copy without an original: images/sm/${dir}/${f}`);
+});
+
 test('pages: one asset version everywhere, and every local file they link exists', () => {
   const versions = new Set();
   for (const page of PAGES) {
