@@ -411,5 +411,40 @@
     "country": "India",
     "lat": 32.04,
     "lon": 76.72
+  },
+  {
+    "name": "Helsinki",
+    "region": "Uusimaa",
+    "country": "Finland",
+    "lat": 60.17,
+    "lon": 24.94
+  },
+  {
+    "name": "Vantaa",
+    "region": "Uusimaa",
+    "country": "Finland",
+    "lat": 60.29,
+    "lon": 25.04
+  },
+  {
+    "name": "Espoo",
+    "region": "Uusimaa",
+    "country": "Finland",
+    "lat": 60.21,
+    "lon": 24.65
+  },
+  {
+    "name": "Indore",
+    "region": "Madhya Pradesh",
+    "country": "India",
+    "lat": 22.72,
+    "lon": 75.83
+  },
+  {
+    "name": "Panipat",
+    "region": "Haryana",
+    "country": "India",
+    "lat": 29.39,
+    "lon": 76.97
   }
 ]
