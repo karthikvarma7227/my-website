@@ -33,5 +33,12 @@
     "country": "India",
     "lat": 11.01,
     "lon": 76.97
+  },
+  {
+    "name": "Madurai",
+    "region": "Tamil Nadu",
+    "country": "India",
+    "lat": 9.92,
+    "lon": 78.12
   }
 ]
