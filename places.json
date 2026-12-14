@@ -61,5 +61,355 @@
     "country": "India",
     "lat": 13.09,
     "lon": 80.28
+  },
+  {
+    "name": "Kochi",
+    "region": "Kerala",
+    "country": "India",
+    "lat": 9.94,
+    "lon": 76.26
+  },
+  {
+    "name": "Kottayam",
+    "region": "Kerala",
+    "country": "India",
+    "lat": 9.59,
+    "lon": 76.52
+  },
+  {
+    "name": "Wayanad",
+    "region": "Kerala",
+    "country": "India",
+    "lat": 11.61,
+    "lon": 76.08
+  },
+  {
+    "name": "Kozhikode",
+    "region": "Kerala",
+    "country": "India",
+    "lat": 11.25,
+    "lon": 75.78
+  },
+  {
+    "name": "Alappuzha",
+    "region": "Kerala",
+    "country": "India",
+    "lat": 9.49,
+    "lon": 76.33
+  },
+  {
+    "name": "Thekkady",
+    "region": "Kerala",
+    "country": "India",
+    "lat": 9.6,
+    "lon": 77.16
+  },
+  {
+    "name": "Gavi",
+    "region": "Kerala",
+    "country": "India",
+    "lat": 9.44,
+    "lon": 77.16
+  },
+  {
+    "name": "Thiruvananthapuram",
+    "region": "Kerala",
+    "country": "India",
+    "lat": 8.49,
+    "lon": 76.95
+  },
+  {
+    "name": "Bengaluru",
+    "region": "Karnataka",
+    "country": "India",
+    "lat": 12.97,
+    "lon": 77.59
+  },
+  {
+    "name": "Mysuru",
+    "region": "Karnataka",
+    "country": "India",
+    "lat": 12.3,
+    "lon": 76.64
+  },
+  {
+    "name": "Kukke Subramanya",
+    "region": "Karnataka",
+    "country": "India",
+    "lat": 12.67,
+    "lon": 75.61
+  },
+  {
+    "name": "Anantapur",
+    "region": "Andhra Pradesh",
+    "country": "India",
+    "lat": 14.68,
+    "lon": 77.61
+  },
+  {
+    "name": "Lepakshi",
+    "region": "Andhra Pradesh",
+    "country": "India",
+    "lat": 13.8,
+    "lon": 77.61
+  },
+  {
+    "name": "Tirupati",
+    "region": "Andhra Pradesh",
+    "country": "India",
+    "lat": 13.64,
+    "lon": 79.42
+  },
+  {
+    "name": "Srisailam",
+    "region": "Andhra Pradesh",
+    "country": "India",
+    "lat": 16.07,
+    "lon": 78.87
+  },
+  {
+    "name": "Machilipatnam",
+    "region": "Andhra Pradesh",
+    "country": "India",
+    "lat": 16.19,
+    "lon": 81.14
+  },
+  {
+    "name": "Rajahmundry",
+    "region": "Andhra Pradesh",
+    "country": "India",
+    "lat": 17.01,
+    "lon": 81.78
+  },
+  {
+    "name": "Kakinada",
+    "region": "Andhra Pradesh",
+    "country": "India",
+    "lat": 16.96,
+    "lon": 82.24
+  },
+  {
+    "name": "Visakhapatnam",
+    "region": "Andhra Pradesh",
+    "country": "India",
+    "lat": 17.68,
+    "lon": 83.2
+  },
+  {
+    "name": "Srikakulam",
+    "region": "Andhra Pradesh",
+    "country": "India",
+    "lat": 18.3,
+    "lon": 83.9
+  },
+  {
+    "name": "Warangal",
+    "region": "Telangana",
+    "country": "India",
+    "lat": 18.0,
+    "lon": 79.58
+  },
+  {
+    "name": "Hyderabad",
+    "region": "Telangana",
+    "country": "India",
+    "lat": 17.38,
+    "lon": 78.46
+  },
+  {
+    "name": "Kagaznagar",
+    "region": "Telangana",
+    "country": "India",
+    "lat": 19.33,
+    "lon": 79.47
+  },
+  {
+    "name": "Mumbai",
+    "region": "Maharashtra",
+    "country": "India",
+    "lat": 19.07,
+    "lon": 72.88
+  },
+  {
+    "name": "Pune",
+    "region": "Maharashtra",
+    "country": "India",
+    "lat": 18.52,
+    "lon": 73.86
+  },
+  {
+    "name": "Chandrapur",
+    "region": "Maharashtra",
+    "country": "India",
+    "lat": 19.95,
+    "lon": 79.3
+  },
+  {
+    "name": "Nashik",
+    "region": "Maharashtra",
+    "country": "India",
+    "lat": 20.0,
+    "lon": 73.79
+  },
+  {
+    "name": "Nagpur",
+    "region": "Maharashtra",
+    "country": "India",
+    "lat": 21.15,
+    "lon": 79.08
+  },
+  {
+    "name": "Bhubaneswar",
+    "region": "Odisha",
+    "country": "India",
+    "lat": 20.27,
+    "lon": 85.83
+  },
+  {
+    "name": "Jamshedpur",
+    "region": "Jharkhand",
+    "country": "India",
+    "lat": 22.8,
+    "lon": 86.19
+  },
+  {
+    "name": "Kolkata",
+    "region": "West Bengal",
+    "country": "India",
+    "lat": 22.56,
+    "lon": 88.36
+  },
+  {
+    "name": "Vadodara",
+    "region": "Gujarat",
+    "country": "India",
+    "lat": 22.3,
+    "lon": 73.21
+  },
+  {
+    "name": "Dispur",
+    "region": "Assam",
+    "country": "India",
+    "lat": 26.14,
+    "lon": 91.8
+  },
+  {
+    "name": "Shillong",
+    "region": "Meghalaya",
+    "country": "India",
+    "lat": 25.57,
+    "lon": 91.88
+  },
+  {
+    "name": "Delhi",
+    "region": "Delhi",
+    "country": "India",
+    "lat": 28.62,
+    "lon": 77.21
+  },
+  {
+    "name": "Amritsar",
+    "region": "Punjab",
+    "country": "India",
+    "lat": 31.62,
+    "lon": 74.88
+  },
+  {
+    "name": "Jalandhar",
+    "region": "Punjab",
+    "country": "India",
+    "lat": 31.33,
+    "lon": 75.58
+  },
+  {
+    "name": "Spiti Valley",
+    "region": "Himachal Pradesh",
+    "country": "India",
+    "lat": 32.23,
+    "lon": 78.07
+  },
+  {
+    "name": "Dharamshala",
+    "region": "Himachal Pradesh",
+    "country": "India",
+    "lat": 32.22,
+    "lon": 76.32
+  },
+  {
+    "name": "Manali",
+    "region": "Himachal Pradesh",
+    "country": "India",
+    "lat": 32.26,
+    "lon": 77.17
+  },
+  {
+    "name": "Shimla",
+    "region": "Himachal Pradesh",
+    "country": "India",
+    "lat": 31.1,
+    "lon": 77.17
+  },
+  {
+    "name": "Srinagar",
+    "region": "Jammu and Kashmir",
+    "country": "India",
+    "lat": 34.09,
+    "lon": 74.81
+  },
+  {
+    "name": "Leh",
+    "region": "Ladakh",
+    "country": "India",
+    "lat": 34.17,
+    "lon": 77.58
+  },
+  {
+    "name": "Agra",
+    "region": "Uttar Pradesh",
+    "country": "India",
+    "lat": 27.18,
+    "lon": 78.02
+  },
+  {
+    "name": "Prayagraj",
+    "region": "Uttar Pradesh",
+    "country": "India",
+    "lat": 25.44,
+    "lon": 81.84
+  },
+  {
+    "name": "Varanasi",
+    "region": "Uttar Pradesh",
+    "country": "India",
+    "lat": 25.32,
+    "lon": 83.01
+  },
+  {
+    "name": "Gaya",
+    "region": "Bihar",
+    "country": "India",
+    "lat": 24.8,
+    "lon": 85.0
+  },
+  {
+    "name": "Dhanbad",
+    "region": "Jharkhand",
+    "country": "India",
+    "lat": 23.8,
+    "lon": 86.43
+  },
+  {
+    "name": "Chitkul",
+    "region": "Himachal Pradesh",
+    "country": "India",
+    "lat": 31.35,
+    "lon": 78.44
+  },
+  {
+    "name": "Bir Billing",
+    "region": "Himachal Pradesh",
+    "country": "India",
+    "lat": 32.04,
+    "lon": 76.72
   }
 ]
