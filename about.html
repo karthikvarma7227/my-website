@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><!-- loads without holding up the page -->
   <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
-  <link rel="stylesheet" href="css/style.css?v=20">
+  <link rel="stylesheet" href="css/style.css?v=21">
   <script type="speculationrules">{"prerender": [{"where": {"and": [{"href_matches": "/*"}, {"not": {"href_matches": "/admin*"}}, {"not": {"href_matches": "/*.pdf"}}]}, "eagerness": "moderate"}]}</script>
 </head>
 <body>
@@ -18,11 +18,11 @@
     <img src="images/about.jpg" alt="Karthik at the south entrance sign of Crater Lake National Park" width="1125" height="2000" fetchpriority="high" style="--pos: 72% 58%">
     <div class="bar">
       <a href="/" class="logo">Karthik<span> Varma</span></a>
-      <nav aria-label="Main"><a href="/work">Work</a><a href="/nps">NPS</a><a href="/photography">Photography</a><a href="/about" aria-current="page">About</a></nav>
+      <nav aria-label="Main"><a href="/work">Work</a><a href="/resume.pdf" class="nav-resume" target="_blank" rel="noopener">Resume</a><a href="/nps">Parks</a><a href="/photography">Photos</a><a href="/about" aria-current="page">About</a></nav>
     </div>
     <div class="txt">
-      <h1 class="rise">About</h1>
-      <div class="sub rise d1"><p>I'm Karthik Varma Pusapati. I started out in computer science, went on to study business analytics, and have spent 9+ years where banking, systems and data meet.</p></div>
+      <h1>About</h1>
+      <div class="sub"><p>I'm Karthik Varma Pusapati. I started out in computer science, went on to study business analytics, and have spent 9+ years where banking, systems and data meet.</p></div>
     </div>
   </header>
 
@@ -41,24 +41,24 @@
 
     <section>
       <p class="label">My path</p>
-      <div class="jobs in">
+      <div class="jobs">
         <div class="job"><h3>Computer science</h3><p>B.Tech, Lovely Professional University</p><span></span></div>
         <div class="job"><h3>Business analytics</h3><p>M.S., University of Delaware</p><span></span></div>
         <div class="job"><h3>Banking &amp; lending</h3><p>Bank of America, Caliber Home Loans, Flagstar Bank, Citizens Bank</p><span>2016 – 2026</span></div>
-        <a class="job now" href="/work"><h3>Longbridge Financial</h3><p>Project manager for AI &amp; automation</p><span>2026 –</span></a>
+        <a class="job now" href="/work"><h3>Longbridge Financial</h3><p>Project Manager, AI &amp; Automation</p><span>2026 – Present</span></a>
       </div>
     </section>
 
-    <section class="in">
+    <section>
       <p class="label">Quick facts</p>
       <ul class="chips">
         <li>Based in Dallas, TX</li><li>9+ years in banking &amp; lending</li><li>M.S., University of Delaware</li><li>Tableau &amp; Power BI certified</li><li>Lean Six Sigma Green Belt</li>
       </ul>
     </section>
 
-    <div class="cta in">
-      <h2>Say hi.</h2>
-      <p>Want to talk about work, photos, or anything else?</p>
+    <div class="cta">
+      <h2>Get in touch</h2>
+      <p>Whether it's about work, photos or travel, email is the best way to reach me.</p>
       <div class="row">
         <a class="pill solid" href="mailto:hello@karthikvarma.us">Email me</a>
         <a class="pill" href="/photography">See my photography</a>
@@ -67,7 +67,7 @@
 
     <footer><span>© <span id="year"></span> Karthik Varma Pusapati</span><span>Dallas, TX</span></footer>
   </main>
-  <script src="js/site.js?v=20"></script>
+  <script src="js/site.js?v=21"></script>
   <script type="module">
     // The globe (about 1 MB with its photos) loads only when it is close to scrolling into view.
     // A white dot for each place in places.json (added in the admin's Places tab).
@@ -77,7 +77,7 @@
       if (!e.isIntersecting) return;
       io.disconnect();
       Promise.all([
-        import('./js/globe.js?v=20'),
+        import('./js/globe.js?v=21'),
         fetch('places.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : []).catch(() => [])
       ]).then(([Globe, places]) => Globe.mount(el, { places, calm: matchMedia('(prefers-reduced-motion: reduce)').matches }))
         .catch(() => { el.closest('section').hidden = true; }); // no WebGL: leave the section out rather than show an empty box

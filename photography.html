@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><!-- loads without holding up the page -->
   <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
-  <link rel="stylesheet" href="css/style.css?v=20">
+  <link rel="stylesheet" href="css/style.css?v=21">
   <script type="speculationrules">{"prerender": [{"where": {"and": [{"href_matches": "/*"}, {"not": {"href_matches": "/admin*"}}, {"not": {"href_matches": "/*.pdf"}}]}, "eagerness": "moderate"}]}</script>
 </head>
 <body>
@@ -18,12 +18,12 @@
     <img id="cover" alt="" hidden>
     <div class="bar">
       <a href="/" class="logo">Karthik<span> Varma</span></a>
-      <nav aria-label="Main"><a href="/work">Work</a><a href="/nps">NPS</a><a href="/photography" aria-current="page">Photography</a><a href="/about">About</a></nav>
+      <nav aria-label="Main"><a href="/work">Work</a><a href="/resume.pdf" class="nav-resume" target="_blank" rel="noopener">Resume</a><a href="/nps">Parks</a><a href="/photography" aria-current="page">Photos</a><a href="/about">About</a></nav>
     </div>
     <div class="txt">
-      <h1 class="rise">Photography</h1>
-      <div class="sub rise d1">
-        <p>Places I've been and moments I've caught. Tap any photo to see it full size.</p>
+      <h1>Photography</h1>
+      <div class="sub">
+        <p>Places I've been and moments I've caught. Select any photo to see it full size.</p>
         <button class="pill" type="button" id="view" hidden>View this photo</button>
       </div>
     </div>
@@ -44,9 +44,9 @@
     <div class="info"><p class="cap"></p><p class="meta"></p></div>
   </dialog>
 
-  <script src="js/site.js?v=20"></script>
-  <script src="js/nps-model.js?v=20"></script>
-  <script src="js/photos.js?v=20"></script>
+  <script src="js/site.js?v=21"></script>
+  <script src="js/nps-model.js?v=21"></script>
+  <script src="js/photos.js?v=21"></script>
   <script>
     const open = setupLightbox();
     const empty = document.getElementById('empty');

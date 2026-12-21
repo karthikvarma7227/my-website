@@ -9,19 +9,19 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><!-- loads without holding up the page -->
   <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
-  <link rel="stylesheet" href="css/style.css?v=20">
+  <link rel="stylesheet" href="css/style.css?v=21">
   <script type="speculationrules">{"prerender": [{"where": {"and": [{"href_matches": "/*"}, {"not": {"href_matches": "/admin*"}}, {"not": {"href_matches": "/*.pdf"}}]}, "eagerness": "moderate"}]}</script>
 </head>
 <body>
   <header class="page-hero">
     <div class="bar">
       <a href="/" class="logo">Karthik<span> Varma</span></a>
-      <nav aria-label="Main"><a href="/work">Work</a><a href="/nps" aria-current="page">NPS</a><a href="/photography">Photography</a><a href="/about">About</a></nav>
+      <nav aria-label="Main"><a href="/work">Work</a><a href="/resume.pdf" class="nav-resume" target="_blank" rel="noopener">Resume</a><a href="/nps" aria-current="page">Parks</a><a href="/photography">Photos</a><a href="/about">About</a></nav>
     </div>
     <div class="wrap">
-      <h1 class="rise">National Parks</h1>
-      <p class="sub rise d1">Working my way through all 64 U.S. national parks. Here's where I've been so far.</p>
-      <div class="progress rise d2">
+      <h1>National Parks</h1>
+      <p class="sub">Working my way through all 64 U.S. national parks. Here's where I've been so far.</p>
+      <div class="progress">
         <p><b id="done">&nbsp;</b> of <span id="total">64</span> parks</p>
         <div class="track" role="progressbar" aria-label="National parks visited" aria-valuemin="0" aria-valuemax="64" id="track"><span id="fill"></span></div>
       </div>
@@ -35,7 +35,7 @@
           <p class="label">The map</p>
           <p class="legend"><span class="key yes"></span>Visited <span class="key no"></span>Not yet</p>
         </div>
-        <div class="map-scroll in" data-wait>
+        <div class="map-scroll" data-wait>
           <div class="map" id="map">
             <svg viewBox="-14 -14 1003 638" role="group" aria-label="Map of all U.S. national parks">
               <image href="images/us-map.svg" width="975" height="610"/>
@@ -48,7 +48,7 @@
       </section>
 
       <section>
-        <div class="numbers in" id="stats" data-wait></div>
+        <div class="numbers" id="stats" data-wait></div>
       </section>
     </div>
 
@@ -84,10 +84,10 @@
     <div class="info"><p class="cap"></p><p class="meta"></p><p class="story"></p><p class="credit"></p></div>
   </dialog>
 
-  <script src="js/site.js?v=20"></script>
-  <script src="js/parks.js?v=20"></script>
-  <script src="js/nps-model.js?v=20"></script>
-  <script src="js/photos.js?v=20"></script>
+  <script src="js/site.js?v=21"></script>
+  <script src="js/parks.js?v=21"></script>
+  <script src="js/nps-model.js?v=21"></script>
+  <script src="js/photos.js?v=21"></script>
   <script>
     // Builds the map, stats, park list and albums from js/parks.js (where the parks are) and nps.json (where I've been, and photos).
     const el = id => document.getElementById(id);

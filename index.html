@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><!-- loads without holding up the page -->
   <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
-  <link rel="stylesheet" href="css/style.css?v=20">
+  <link rel="stylesheet" href="css/style.css?v=21">
   <script type="speculationrules">{"prerender": [{"where": {"and": [{"href_matches": "/*"}, {"not": {"href_matches": "/admin*"}}, {"not": {"href_matches": "/*.pdf"}}]}, "eagerness": "moderate"}]}</script>
 </head>
 <body>
@@ -18,27 +18,30 @@
     <img src="images/home.jpg" alt="Karthik on a ferry with the New York City skyline behind him" width="768" height="1024" fetchpriority="high">
     <div class="bar">
       <a href="/" class="logo">Karthik<span> Varma</span></a>
-      <nav aria-label="Main"><a href="/work">Work</a><a href="/nps">NPS</a><a href="/photography">Photography</a><a href="/about">About</a></nav>
+      <nav aria-label="Main"><a href="/work">Work</a><a href="/resume.pdf" class="nav-resume" target="_blank" rel="noopener">Resume</a><a href="/nps">Parks</a><a href="/photography">Photos</a><a href="/about">About</a></nav>
     </div>
     <div class="txt">
-      <h1><span class="rise">Karthik</span><span class="rise d1">Varma Pusapati</span></h1>
-      <div class="sub rise d2">
-        <p>Project manager and business systems analyst in Dallas, leading AI and automation projects at Longbridge Financial.</p>
-        <a class="scroll" href="#intro">Scroll ↓</a>
+      <h1>Karthik Varma Pusapati</h1>
+      <div class="sub">
+        <p>Project manager and business systems analyst in Dallas. I lead AI and automation projects at Longbridge Financial.</p>
+        <div class="row">
+          <a class="pill solid" href="resume.pdf" target="_blank" rel="noopener">View Resume (PDF)</a>
+          <a class="pill" href="mailto:hello@karthikvarma.us">Email me</a>
+        </div>
       </div>
     </div>
   </header>
 
   <main class="wrap">
     <section id="intro">
-      <p class="label">About</p>
+      <p class="label">In short</p>
       <p class="statement">For 9+ years I've helped banks and lenders modernize their systems and trust their data. Now I'm bringing AI into mortgage underwriting.</p>
     </section>
 
     <section>
       <div class="head-row"><p class="label">National parks</p><a href="/nps" id="np-count">See the map →</a></div>
       <!-- Filled from nps.json; these three stay if it fails to load -->
-      <div class="strip in" id="strip" data-wait>
+      <div class="strip" id="strip" data-wait>
         <figure><a href="/nps"><div class="frame"><img loading="lazy" decoding="async" fetchpriority="low" src="images/sm/about.jpg" onerror="this.onerror=null;this.src='images/about.jpg'" alt="Karthik at Crater Lake National Park" style="object-position: 70% 50%"></div></a><figcaption><b>Crater Lake</b><span>Oregon</span></figcaption></figure>
         <figure><a href="/nps"><div class="frame"><img loading="lazy" decoding="async" fetchpriority="low" src="images/sm/parks/rocky-mountain.jpg" onerror="this.onerror=null;this.src='images/parks/rocky-mountain.jpg'" alt="Dream Lake in Rocky Mountain National Park"></div></a><figcaption><b>Dream Lake</b><span>Rocky Mountain National Park</span></figcaption></figure>
         <figure><a href="/nps"><div class="frame"><img loading="lazy" decoding="async" fetchpriority="low" src="images/sm/parks/arches.jpg" onerror="this.onerror=null;this.src='images/parks/arches.jpg'" alt="Delicate Arch with the moon above it"></div></a><figcaption><b>Delicate Arch</b><span>Arches National Park</span></figcaption></figure>
@@ -47,20 +50,22 @@
 
     <section>
       <p class="label">Experience</p>
-      <div class="jobs in">
-        <a class="job now" href="/work"><h3>Longbridge Financial</h3><p>Project manager · AI &amp; automation</p><span>2026 –</span></a>
-        <a class="job" href="/work#before"><h3>Citizens Bank</h3><p>Senior business systems &amp; data analyst</p><span>2023 – 2026</span></a>
-        <a class="job" href="/work#before"><h3>Flagstar Bank</h3><p>Business data analyst</p><span>2021 – 2023</span></a>
-        <a class="job" href="/work#before"><h3>Caliber Home Loans</h3><p>Business &amp; data analyst</p><span>2018 – 2020</span></a>
-        <a class="job" href="/work#before"><h3>Bank of America</h3><p>Business analyst</p><span>2016 – 2018</span></a>
+      <div class="jobs">
+        <a class="job now" href="/work"><h3>Longbridge Financial</h3><p>Project Manager, AI &amp; Automation</p><span>2026 – Present</span></a>
+        <a class="job" href="/work#before"><h3>Citizens Bank</h3><p>Senior Business Systems &amp; Data Analyst</p><span>2023 – 2026</span></a>
+        <a class="job" href="/work#before"><h3>Flagstar Bank</h3><p>Business Data Analyst</p><span>2021 – 2023</span></a>
+        <a class="job" href="/work#before"><h3>Caliber Home Loans</h3><p>Business &amp; Data Analyst</p><span>2018 – 2020</span></a>
+        <a class="job" href="/work#before"><h3>Bank of America</h3><p>Business Analyst</p><span>2016 – 2018</span></a>
       </div>
+      <p class="more"><a href="/work">Full work history →</a></p>
     </section>
 
-    <div class="cta in">
-      <h2>Let's work<br>together.</h2>
+    <div class="cta" id="contact">
+      <h2>Get in touch</h2>
+      <p>Email is the best way to reach me. My Resume has the full details of my experience.</p>
       <div class="row">
         <a class="pill solid" href="mailto:hello@karthikvarma.us">Email me</a>
-        <a class="pill" href="resume.pdf" download="Karthik-Varma-Pusapati-Resume.pdf">Download résumé</a>
+        <a class="pill" href="resume.pdf" target="_blank" rel="noopener">View Resume (PDF)</a>
         <a class="pill" href="https://github.com/karthikvarma7227">GitHub</a>
       </div>
     </div>
@@ -68,9 +73,9 @@
     <footer><span>© <span id="year"></span> Karthik Varma Pusapati</span><span>Dallas, TX</span></footer>
   </main>
 
-  <script src="js/site.js?v=20"></script>
-  <script src="js/parks.js?v=20"></script>
-  <script src="js/nps-model.js?v=20"></script>
+  <script src="js/site.js?v=21"></script>
+  <script src="js/parks.js?v=21"></script>
+  <script src="js/nps-model.js?v=21"></script>
   <script>
     // The six newest park albums, with their main photos
     fetch('nps.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(data => {
