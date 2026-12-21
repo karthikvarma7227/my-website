@@ -10,7 +10,7 @@
   </style>
 </head>
 <body>
-  <!-- Tests the four effects on the real pages: Home (dust headline, glass carousel), Work (impact numbers), About (globe).
+  <!-- Tests the real pages: Home (plain headline, Resume links, carousel), Work (impact numbers), About (globe).
        Written before the effects exist, so it fails until they are built. Serve the site folder and open this page. -->
   <h1>Effects test</h1>
   <p id="summary">Running…</p>
@@ -57,27 +57,22 @@
 
     async function run() {
       try {
-        // ---- Home: the name blows into dust as you scroll away ----
+        // ---- Home: the name is plain text that stays put, and the Resume is one click away ----
         let [w, d] = await load('../index.html');
-        const h1 = d.querySelector('.hero h1'), dust = d.getElementById('dust');
-        check('home: name stays a real heading for screen readers', h1.getAttribute('aria-label') === 'Karthik Varma Pusapati', h1.getAttribute('aria-label'));
-        check('home: dust canvas is hidden from screen readers', dust?.getAttribute('aria-hidden') === 'true');
-        check('home: at the top the name shows, no dust', w.getComputedStyle(h1).opacity === '1' && (!dust || !painted(dust)), w.getComputedStyle(h1).opacity);
+        const h1 = d.querySelector('.hero h1');
+        check('home: name is a plain heading', h1.textContent.trim() === 'Karthik Varma Pusapati' && !h1.querySelector('.c'), h1.textContent);
         await scrollTo(w, w.innerHeight * .4);
-        await until(() => painted(dust) && +w.getComputedStyle(h1).opacity < .1, 1500); // the scroll handler waits for the next frame
-        check('home: scrolling turns the name into dust', !!dust && painted(dust) && +w.getComputedStyle(h1).opacity < .1, w.getComputedStyle(h1).opacity);
+        check('home: name does not fade or break apart on scroll', w.getComputedStyle(h1).opacity === '1' && !d.getElementById('dust'), w.getComputedStyle(h1).opacity);
         await scrollTo(w, 0);
-        await until(() => w.getComputedStyle(h1).opacity === '1', 1500);
-        check('home: scrolling back brings the name back', w.getComputedStyle(h1).opacity === '1');
+        check('home: Resume link in the menu and the header', !!d.querySelector('.bar a[href="/resume.pdf"]') && !!d.querySelector('.hero .pill[href="resume.pdf"]'));
+        check('every page: "Resume" spelled plainly', !/r[eé]sum[eé]/.test(d.body.textContent.replace(/Resume/g, '')));
 
-        // ---- Home: park photos in a glass carousel ----
+        // ---- Home: park photos in a carousel ----
         const strip = d.getElementById('strip');
         await until(() => strip.querySelectorAll('figure').length === 6);
         const prev = d.querySelector('.car-prev'), next = d.querySelector('.car-next');
         check('carousel: snaps photo by photo', strip.classList.contains('carousel') && /x/.test(w.getComputedStyle(strip).scrollSnapType), w.getComputedStyle(strip).scrollSnapType);
         check('carousel: arrow buttons are labeled', !!prev && !!next && prev.getAttribute('aria-label') && next.getAttribute('aria-label'));
-        const glass = next && (w.getComputedStyle(next).backdropFilter || w.getComputedStyle(next).webkitBackdropFilter || '');
-        check('carousel: buttons are frosted glass', /blur/.test(glass), glass);
         check('carousel: back is off at the start', prev?.disabled === true);
         const x0 = strip.scrollLeft, step = strip.querySelector('figure').getBoundingClientRect().width;
         next?.click();
@@ -96,10 +91,8 @@
         // ---- About: a photographic globe you can spin and zoom; a dot per place, visited states highlighted ----
         [w, d] = await load('../about.html');
         const globe = d.getElementById('globe');
-        d.querySelector('.statement')?.scrollIntoView({ block: 'center' }); w.dispatchEvent(new w.Event('scroll'));
-        await until(() => d.querySelector('.statement .w.lit'), 2000); await wait(700); // words fade over .5s
-        const litWord = d.querySelector('.statement .w.lit');
-        check('about: dark page, statement words fill in white as you scroll', d.documentElement.classList.contains('dark') && litWord && w.getComputedStyle(litWord).color === 'rgb(245, 245, 247)', litWord && w.getComputedStyle(litWord).color);
+        const statement = d.querySelector('.statement');
+        check('about: dark page, statement readable white from the start', d.documentElement.classList.contains('dark') && statement && w.getComputedStyle(statement).color === 'rgb(245, 245, 247)', statement && w.getComputedStyle(statement).color);
         check('about: globe hidden from screen readers', globe?.getAttribute('aria-hidden') === 'true');
         globe?.scrollIntoView();
         await until(() => globe?.dataset.ready === '1', 8000);
