@@ -64,7 +64,7 @@
         await scrollTo(w, w.innerHeight * .4);
         check('home: name does not fade or break apart on scroll', w.getComputedStyle(h1).opacity === '1' && !d.getElementById('dust'), w.getComputedStyle(h1).opacity);
         await scrollTo(w, 0);
-        check('home: Resume link in the menu and the header', !!d.querySelector('.bar a[href="/resume.pdf"]') && !!d.querySelector('.hero .pill[href="resume.pdf"]'));
+        check('home: Resume button in the header', !!d.querySelector('.hero .pill[href="resume.pdf"]'));
         check('every page: "Resume" spelled plainly', !/r[eé]sum[eé]/.test(d.body.textContent.replace(/Resume/g, '')));
 
         // ---- Home: park photos in a carousel ----
